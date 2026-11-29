@@ -1,8 +1,8 @@
-// Redwall Cut — ürün kartı ve landing sayfasının BAŞLANGIÇ içeriği (TR/EN).
+// Redwall Cut — ürün kartı ve tanıtım sayfasının içeriği (TR/EN).
 // Asıl içerik CMS'tedir: /admin → Ürünler → Redwall Cut → "Tanıtım (landing) sayfası".
-// Bu dosya (1) veri migration'ı ve seed ile CMS'e ilk kez yazılır, (2) CMS boşsa yedek olarak gösterilir.
-// Kaynak: RedwallCut deposunun README'si. Her cümle programın bugün yaptığı bir şeyi anlatır;
-// ölçümler ölçüldüğü koşulla yazılır. Fiyat, müşteri yorumu ve istatistik yoktur.
+// Bu dosya (1) migration ve seed ile CMS'e yazılır, (2) CMS boşsa yedek olarak gösterilir.
+// Kaynak: bağımsız tanıtım sayfası (redwall-cut-landing, 2026-11-28, müşteri dili). Her cümle programın
+// bugün yaptığı bir şeyi anlatır; ölçüm ölçüldüğü koşulla yazılır. Fiyat, müşteri yorumu ve referans yoktur.
 
 import type { Locale } from '@/lib/locales';
 
@@ -12,25 +12,23 @@ export const REDWALL_CUT_LOGO = '/images/redwall-cut/logo.svg';
 type L = Record<Locale, string>;
 const l = (tr: string, en: string): L => ({ tr, en });
 
-/** Liste kartı + CMS kaydı (migration ve seed aynı metni kullanır). */
+/** Liste kartı + CMS kaydı. */
 export const REDWALL_CUT_KART = {
   slug: REDWALL_CUT_SLUG,
   ad: 'Redwall Cut',
   sira: 3,
-  slogan: {
-    tr: 'Ham Çekimden Teslime Hazır Klip ve Fotoğraflar',
-    en: 'From Raw Footage to a Ready-to-Hand-Over Clip and Photos',
-  },
-  aciklama: {
-    tr: 'Otel ve su sporları fotoğrafçıları için masaüstü video ve fotoğraf stüdyosu. Drone ve kamera videolarından müziğe kurgulanmış kısa bir klip ile en iyi kareleri çıkarır; görüntüler bilgisayarda işlenir, buluta gönderilmez.',
-    en: 'A desktop video and photo studio for hotel and water-sports photographers. It turns drone and camera footage into a short clip cut to music plus the best frames; footage is processed on the computer and never uploaded.',
-  },
-} as const;
+  slogan: l('Çekimden teslime, müziğe kurgulu klip', 'From shoot to hand-over: a clip cut to music'),
+  aciklama: l(
+    'Otel ve su sporları fotoğrafçıları için: çekimden çıkan videoların en güzel anlarını bulur, müziğe göre klip yapar ve en iyi fotoğrafları ayırır. Her şey bilgisayarınızda yapılır; siz yalnızca bakıp onaylarsınız.',
+    'For hotel and water-sports photographers: it finds the best moments in the footage, cuts a clip to music and picks out the best photos. Everything happens on your computer; you just look and approve.',
+  ),
+};
 
 // ── Landing: CMS'teki `product.landing` alanıyla aynı biçim ───────────────────
 
 export type BolumTuru =
-  | 'adimlar' | 'sure' | 'teslim' | 'ozellikler' | 'paketler' | 'platformlar' | 'gizlilik' | 'kapanis';
+  | 'olcum' | 'karsilastirma' | 'adimlar' | 'ozellikler' | 'teslim' | 'kartlar'
+  | 'paketler' | 'platformlar' | 'gizlilik' | 'sorular' | 'kapanis' | 'sure';
 
 /** T = L: CMS'ten `locale: 'all'` ile gelen/yazılan biçim. T = string: tek dile indirgenmiş biçim. */
 export interface Landing<T = L> {
@@ -49,7 +47,13 @@ export interface Landing<T = L> {
     not?: T | null;
     maddeler?: Array<{ id?: string | null; ad?: T | null; etiket?: T | null; metin?: T | null }> | null;
   }> | null;
-  paketSatirlari?: Array<{ id?: string | null; ozellik?: T | null; starter?: T | null; studio?: T | null }> | null;
+  paketSatirlari?: Array<{
+    id?: string | null;
+    ozellik?: T | null;
+    deneme?: T | null;
+    starter?: T | null;
+    studio?: T | null;
+  }> | null;
 }
 
 /**
@@ -77,443 +81,365 @@ export function paketHucresi(deger: string | null | undefined): boolean | string
   return (deger ?? '').trim();
 }
 
+const STUDIO = l('Studio', 'Studio');
+const VAR = l('var', 'yes');
+const YOK = l('yok', 'no');
+
 export const REDWALL_CUT_LANDING: Landing = {
-  durum: l(
-    'Ön sürüm. Pilot aşamasına hazırlanıyor.',
-    'Pre-release. Getting ready for pilots.',
-  ),
-  baslik: l(
-    'Karttaki ham çekim, teslime hazır klip ve fotoğraflara dönüşür.',
-    'Raw footage on the card becomes a clip and photos ready to hand over.',
-  ),
+  durum: l('Pilot çalışma aşamasında', 'In pilot'),
+  baslik: l('Kartı takın. Klibi müzik kessin.', 'Insert the card. Let the music cut the clip.'),
   giris: l(
-    'Redwall Cut, otellerde ve su sporları merkezlerinde misafir çekimi yapan fotoğrafçılar için bir masaüstü stüdyodur. Drone ve kamera videolarından müziğe kurgulanmış kısa bir klip ile en iyi kareleri çıkarır. Siz onaylarsınız, program teslim klasörünü hazırlar.',
-    'Redwall Cut is a desktop studio for photographers who shoot guests at hotels and water-sports centres. It turns drone and camera footage into a short clip cut to music and picks the best frames. You approve, and the app prepares the delivery folder.',
+    'Redwall Cut, çekimden çıkan videoların en güzel anlarını bulur, müziğe göre klip yapar ve en iyi fotoğrafları ayırır. Siz yalnızca bakıp onaylarsınız; misafir daha yanınızdayken her şey hazır olur.',
+    'Redwall Cut finds the best moments in your footage, cuts a clip to music and picks out the best photos. You just look and approve; everything is ready while the guest is still with you.',
   ),
-  cta: l('Deneme ve tanıtım isteyin', 'Request a trial and a walkthrough'),
-  sureHedef: 120,
-  sureEnAz: 113,
-  sureEnCok: 137,
+  cta: l('Pilot çalışmaya katılın', 'Join the pilot'),
+  sureHedef: null,
+  sureEnAz: null,
+  sureEnCok: null,
   bolumler: [
     {
-      tur: 'adimlar',
-      baslik: l(
-        'Dört adım, programdaki sırasıyla',
-        'Four steps, in the order the app shows them',
+      tur: 'olcum',
+      baslik: l('Gerçek bir çekimle denedik', 'We tried it with a real shoot'),
+      giris: l(
+        '3,5 dakikalık bir dron çekimi, bir Mac dizüstünde 2 dakika 7 saniyede teslime hazır oldu. Çekim uzadıkça süre de uzar.',
+        'A 3.5-minute drone shoot was ready to hand over in 2 minutes 7 seconds on a Mac laptop. Longer footage takes longer.',
       ),
       not: l(
-        'Programın giriş ekranı. Gerçek arayüzden alınmıştır.',
-        'The app\'s input screen, captured from the real interface (shown in Turkish).',
+        'Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
+        'We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
+      ),
+      maddeler: [
+        { ad: l('3,5 dk', '3.5 min'), metin: l('dron çekimi', 'of drone footage') },
+        { ad: l('2 dk 7 sn', '2 min 7 s'), metin: l('Mac dizüstünde teslime hazır', 'until ready, on a Mac laptop') },
+        { ad: l('60 sn', '60 s'), metin: l('klip, dikey kopyası ve 15 saniyelik kısa sürümü', 'clip, plus its vertical copy and a 15-second short') },
+        { ad: l('10', '10'), metin: l('fotoğraf', 'photos') },
+      ],
+    },
+    {
+      tur: 'karsilastirma',
+      baslik: l('Elle kurgu saatler alır. Misafir beklemez.', 'Editing by hand takes hours. Guests don’t wait.'),
+      maddeler: [
+        {
+          ad: l('Çekim biter, videolar bilgisayara aktarılır, kurgu programı açılır.', 'The shoot ends, the videos are copied over and the editing software is opened.'),
+          metin: l('Kartı takarsınız, misafirin adını yazarsınız.', 'You insert the card and type the guest’s name.'),
+        },
+        {
+          ad: l('Sahneler tek tek izlenir, kesilir, müziğe oturtulur.', 'Scenes are watched one by one, trimmed and fitted to the music.'),
+          metin: l('Program en güzel anları bulur ve müziğin vuruşuna göre kurgular.', 'The app finds the best moments and cuts them to the beat of the music.'),
+        },
+        {
+          ad: l('Herkesin gözünün açık olduğu kare elle aranır.', 'You hunt by hand for the frame where everyone’s eyes are open.'),
+          metin: l('Misafirin kameraya baktığı, güldüğü, gözlerinin açık olduğu net kareleri fotoğraf yapar.', 'It turns sharp frames where the guest looks at the camera, smiles and has their eyes open into photos.'),
+        },
+        {
+          ad: l('Misafir o sırada otele dönmüş, belki ülkesine uçmuştur.', 'By then the guest is back at the hotel, maybe already flying home.'),
+          metin: l('Siz bakıp onaylarsınız. Misafir klibi telefonuna alıp gider.', 'You look and approve. The guest leaves with the clip on their phone.'),
+        },
+      ],
+    },
+    {
+      tur: 'adimlar',
+      baslik: l('Dört ekran, tek akış', 'Four screens, one flow'),
+      giris: l(
+        'Aşağıdaki kayıtlar programın kendi ekranından alındı. Örnek iş çizim sahnelerle hazırlandı; bekleme süresi hızlandırılarak gösteriliyor.',
+        'These recordings are taken from the app’s own screen (shown in Turkish). The sample job uses drawn scenes, and the waiting time is sped up.',
       ),
       maddeler: [
         {
-          ad: l('Videoları bırakın', 'Drop the videos'),
           etiket: l('Giriş', 'Input'),
+          ad: l('Kartı takın, adı yazın', 'Insert the card, type the name'),
           metin: l(
-            'Kamera ya da drone kartını takın; program son çekimi eklemeyi önerir. Dosyaları ya da kart klasörünü sürükleyip bırakmak da yeter. Misafir adını, temayı, süreyi ve biçimi seçin.',
-            'Insert the camera or drone card and the app offers to add the latest shoot. Dragging files or the card folder works too. Pick the guest name, theme, duration and format.',
+            'Kameranın ya da dronun kartını takınca program yeni çekimi tanır ve sorar. Tek tıkla son çekimin videoları listeye gelir.\nMisafirin adını yazın, klibin kaç saniye olacağını seçin. Müziği kendi parçalarınızın arasından program seçer; beğenmezseniz başkasını istersiniz.',
+            'When you insert the camera or drone card, the app spots the new shoot and asks. One click adds the latest shoot’s videos to the list.\nType the guest’s name and pick how long the clip should be. The app picks the music from your own tracks; if you don’t like it, ask for another.',
           ),
         },
         {
-          ad: l('Program kurgular ve seçer', 'The app edits and selects'),
           etiket: l('İşleme', 'Processing'),
+          ad: l('Program çalışırken siz misafirle ilgilenin', 'Look after the guest while the app works'),
           metin: l(
-            'Sahneler netlik, pozlama ve sabitliğe göre puanlanır, müziğin vuruşuna hizalanır. Fotoğraf hattı kameraya bakan, gülümseyen, gözü açık kareleri arar. Süre, 2 dakikalık hedefe karşı ekranda canlı izlenir.',
-            'Scenes are scored for sharpness, exposure and steadiness, then aligned to the beat of the music. The photo pipeline looks for frames where people face the camera, smile and have their eyes open. Elapsed time is shown live against the two-minute target.',
+            'Program videoları baştan sona izler, en net ve en hareketli anları seçer, klibi müziğe göre kurar. Aynı anda fotoğraf olacak kareleri de arar.\nEkranda geçen süreyi görürsünüz. Yüzler çok uzakta kalmışsa program bunu daha klip bitmeden söyler: misafir hâlâ oradayken yakından bir çekim daha yaparsınız.',
+            'The app watches the videos from start to finish, picks the sharpest and liveliest moments and builds the clip to the music. At the same time it looks for frames to turn into photos.\nYou see the elapsed time on screen. If faces were too far away, the app tells you before the clip is done, so you can take a closer shot while the guest is still there.',
           ),
         },
         {
-          ad: l('Son söz sizde', 'You have the final say'),
           etiket: l('Onay', 'Approval'),
+          ad: l('Son söz sizde', 'You have the final say'),
           metin: l(
-            'Her fotoğrafın yüz boyutu, bakış, gülümseme ve göz açıklığı ölçüsü görünür. Beğenmediğinizi teslimden çıkarın; "Başka kare" aynı çekimden sıradaki en iyi kareyi, "Başka parça" başka bir müzikle yeni kurguyu getirir.',
-            'Each photo shows its face size, gaze, smile and eye-openness scores. Remove what you do not like; "Another frame" brings the next best frame from the same shoot, and "Another track" re-edits the clip to different music.',
+            'Klibi izler, fotoğraflara bakarsınız. İstemediğiniz fotoğrafı tek tuşla çıkarırsınız; yerine aynı çekimden bir başkasını isteyebilirsiniz.\nMüzik hoşunuza gitmediyse "Başka parça" dersiniz, klip yeni müziğe göre yeniden kurulur. Onaylamadığınız hiçbir şey misafire gitmez.',
+            'You watch the clip and look through the photos. Remove a photo you don’t want with one key, or ask for another one from the same shoot.\nIf you don’t like the music, choose "Another track" and the clip is rebuilt to the new song. Nothing you haven’t approved goes to the guest.',
           ),
         },
         {
-          ad: l('Klasör hazır', 'The folder is ready'),
           etiket: l('Teslim', 'Delivery'),
+          ad: l('Klasör hazır, misafir karşınızda', 'The folder is ready, the guest is right there'),
           metin: l(
-            'Program misafirin adına teslim klasörünü hazırlar. USB belleğe kopyalayın ya da Studio paketinde QR koduyla doğrudan misafirin telefonuna verin.',
-            'The app prepares a delivery folder under the guest\'s name. Copy it to a USB stick or, on the Studio plan, hand it straight to the guest\'s phone with a QR code.',
-          ),
-        },
-      ],
-    },
-    {
-      tur: 'sure',
-      baslik: l('Hedef: iki dakikada teslim', 'Target: delivery in two minutes'),
-      giris: l(
-        'Bu bir hedeftir; bugüne kadar yalnızca tek bir koşulda ölçüldü. Kasım 2026\'da on adet 4K drone videosu (kurgulanmış klipler, 2,5 ile 5 dakika arası kaynak) Apple M1 Pro işlemcili bir Mac\'te baştan sona işlendi.',
-        'This is a target, measured so far under a single condition. In November 2026, ten 4K drone videos (edited clips, 2.5 to 5 minutes of source each) were processed end to end on a Mac with an Apple M1 Pro chip.',
-      ),
-      maddeler: [
-        {
-          metin: l(
-            'Ölçülen süre: 113 ile 137 saniye arası. On videonun dokuzu iki dakikanın altında bitti.',
-            'Measured time: 113 to 137 seconds. Nine of the ten videos finished in under two minutes.',
-          ),
-        },
-        {
-          metin: l(
-            'Her videodan 60 saniyelik yatay ve dikey klip, 10 fotoğraf ve boomerang üretildi.',
-            'Each video produced a 60-second horizontal and vertical clip, 10 photos and a boomerang.',
-          ),
-        },
-        {
-          metin: l(
-            'Ham (kurgulanmamış) çekimde ve Windows ile Linux bilgisayarlarda süre henüz ölçülmedi.',
-            'Timing has not yet been measured on raw (unedited) footage or on Windows and Linux computers.',
-          ),
-        },
-      ],
-    },
-    {
-      tur: 'teslim',
-      baslik: l('Teslim klasöründe neler var', 'What is in the delivery folder'),
-      giris: l(
-        'Her misafirin kendi klasörü olur. İçine yalnızca onayladığınız dosyalar girer; ek ürünler Ayarlar\'dan açılıp kapatılır.',
-        'Every guest gets their own folder. Only the files you approved go in; the extras are switched on and off in Settings.',
-      ),
-      maddeler: [
-        {
-          ad: l('Klip', 'Clip'),
-          etiket: l('klip.mp4', 'klip.mp4'),
-          metin: l(
-            'Müziğin vuruşuna kurgulanmış klip; kaynak 4K ise 4K. Otel logolu intro kartıyla başlar, kapanış kartıyla biter.',
-            'A clip cut to the beat of the music; 4K when the source is 4K. Opens with an intro card carrying the hotel logo and ends with an outro card.',
-          ),
-        },
-        {
-          ad: l('Dikey klip', 'Vertical clip'),
-          etiket: l('9:16', '9:16'),
-          metin: l(
-            'Aynı kurgunun Reels ve TikTok için dikey sürümü; kırpma misafirlerin yüzünü izler. Studio paketinde.',
-            'The same edit in vertical for Reels and TikTok; the crop follows the guests\' faces. Studio plan.',
-          ),
-        },
-        {
-          ad: l('WhatsApp kopyası', 'WhatsApp copy'),
-          etiket: l('klip_whatsapp.mp4', 'klip_whatsapp.mp4'),
-          metin: l(
-            'Klibin 16 MB sınırının altında kalan küçük kopyası.',
-            'A small copy of the clip that stays under the 16 MB limit.',
-          ),
-        },
-        {
-          ad: l('Fotoğraflar', 'Photos'),
-          etiket: l('4K', '4K'),
-          metin: l(
-            'Yalnızca onayladığınız kareler, 4K genişlikte. Arka plandaki yüzler isteğe göre bulanıklaştırılmış olarak.',
-            'Only the frames you approved, 4K wide, with background faces blurred if you choose.',
-          ),
-        },
-        {
-          ad: l('Kolaj', 'Collage'),
-          etiket: l('kolaj.jpg', 'kolaj.jpg'),
-          metin: l(
-            'En iyi dört fotoğraf; altında otel logosu, misafir adı ve alt yazı.',
-            'The best four photos with the hotel logo, guest name and caption underneath.',
-          ),
-        },
-        {
-          ad: l('Dijital albüm', 'Digital album'),
-          etiket: l('album.pdf', 'album.pdf'),
-          metin: l(
-            'Bir kapak ve sayfa başına bir fotoğraf, A4 yatay.',
-            'A cover and one photo per page, A4 landscape.',
-          ),
-        },
-        {
-          ad: l('Boomerang', 'Boomerang'),
-          etiket: l('boomerang.mp4 · .gif', 'boomerang.mp4 · .gif'),
-          metin: l(
-            'En yüksek puanlı karenin anından ileri geri oynayan sessiz döngü.',
-            'A silent back-and-forth loop taken from the moment of the top-scoring frame.',
-          ),
-        },
-        {
-          ad: l('Baskı kopyaları', 'Print copies'),
-          etiket: l('baski/', 'baski/'),
-          metin: l(
-            'İsteğe bağlı 15×21 ve 20×30 cm, 300 DPI. Kırpma yüzleri kadrajda tutar.',
-            'Optional 15×21 and 20×30 cm at 300 DPI. The crop keeps faces in frame.',
+            'Onayladıklarınız misafirin adını taşıyan klasöre yazılır. Ekrandaki kodu misafir telefonuyla okutur, klip ve fotoğraflar telefonuna iner. İsterseniz USB belleğe kopyalarsınız.\nSatıştan önce göstermek isterseniz üzerinde "önizleme" yazan kopyayı paylaşırsınız; satın alınınca temiz dosyalar aynı ekrandan verilir.',
+            'What you approved is saved to a folder named after the guest. The guest scans the code on screen with their phone and the clip and photos download to it. You can also copy them to a USB stick.\nTo show the result before the sale, share the copy marked "preview"; once they buy, the clean files are handed over from the same screen.',
           ),
         },
       ],
     },
     {
       tur: 'ozellikler',
-      baslik: l('Sahada işinizi kısaltan ayrıntılar', 'Details that save time on site'),
+      baslik: l('Program sizin yerinize neler yapıyor', 'What the app does for you'),
       maddeler: [
-        {
-          ad: l('Kart algılama', 'Card detection'),
-          metin: l(
-            'Kart takılınca "Son çekimi ekle" tek tıkla en yeni çekimi listeye alır. Hiçbir video kendiliğinden eklenmez; ham videolar iş sürerken bilgisayara kopyalanır, kopya bitince kartı çıkarabilirsiniz.',
-            'When a card is inserted, "Add latest shoot" adds the newest shoot in one click. Nothing is added on its own; raw videos are copied to the computer while the job runs, and you can eject the card once the copy is done.',
-          ),
-        },
-        {
-          ad: l('Kendi müziğiniz, vuruşa hizalı kurgu', 'Your own music, cut on the beat'),
-          metin: l(
-            'Lisanslı parçalarınızı bir kez eklersiniz. Program tempoyu ve vuruşları bulur, her klip için en uzun süredir kullanılmayan parçayı seçer ve klibi şarkının kendi finaliyle bitirir. Program müzik içermez.',
-            'You add your licensed tracks once. The app finds tempo and beats, picks the track that has gone unused the longest for each clip and ends the clip on the song\'s own ending. The app ships with no music.',
-          ),
-        },
-        {
-          ad: l('Yüzlere bakan fotoğraf seçimi', 'Photo selection that looks at faces'),
-          metin: l(
-            'Yüzler, drone çekimindeki küçük yüzleri de görebilen bir modelle bulunur; kameraya bakış, gülümseme, göz açıklığı ve netlik puanlanır. Çok uzak planda yüz ölçülemez; bu yüzden seçimi her zaman siz onaylarsınız.',
-            'Faces are found with a model that can see the small faces in drone footage; gaze, smile, eye openness and sharpness are scored. Faces in very wide shots cannot be measured, which is why you always approve the selection.',
-          ),
-        },
-        {
-          ad: l('Sıradaki misafir beklemez', 'The next guest does not wait'),
-          metin: l(
-            'Bir çekim işlenirken sıradaki misafirin videolarını eklersiniz. Birinin onayını yaparken diğerinin çekimi arkada işlenir.',
-            'Add the next guest\'s videos while a shoot is processing. One shoot is processed in the background while you approve another.',
-          ),
-        },
-        {
-          ad: l('Altı tema', 'Six themes'),
-          metin: l(
-            'Genel, Balayı, Aile, Doğum günü, Evlilik teklifi ve Arkadaşlar. Tema; sahne temposunu, geçişi, müzik enerjisini ve kartların vurgu rengini birlikte belirler.',
-            'General, Honeymoon, Family, Birthday, Proposal and Friends. A theme sets scene tempo, transition, music energy and the accent colour of the cards together.',
-          ),
-        },
-        {
-          ad: l('Yarım kalan iş kaybolmaz', 'Unfinished work is not lost'),
-          metin: l(
-            'Kararlarınız her değişiklikte diske yazılır. Program kapanıp açıldığında ya da elektrik kesildiğinde onay bekleyen işler kararlarıyla geri gelir.',
-            'Your decisions are written to disk on every change. After a restart or a power cut, jobs awaiting approval come back with their decisions.',
-          ),
-        },
-        {
-          ad: l('İnternetsiz QR ile teslim', 'QR delivery without internet'),
-          metin: l(
-            'Studio paketinde teslim klasörü yerel ağda küçük bir galeri olarak sunulur; misafir QR kodunu okutup klibi ve fotoğrafları indirir. Bulut gerekmez, bağlantı 60 dakika sonra kapanır.',
-            'On the Studio plan the delivery folder is served as a small gallery on the local network; the guest scans the QR code and downloads the clip and photos. No cloud is involved and the link closes after 60 minutes.',
-          ),
-        },
-        {
-          ad: l('Dört dil', 'Four languages'),
-          metin: l(
-            'Arayüz ve misafirin gördüğü QR sayfası Türkçe, İngilizce, Almanca ve Rusça açılır. Arayüz dilini seçmek Studio paketindedir.',
-            'The interface and the QR page the guest sees open in Turkish, English, German and Russian. Choosing the interface language is part of the Studio plan.',
-          ),
-        },
+        { etiket: l('Klip', 'Clip'), ad: l('Müziğe oturan kurgu', 'An edit that sits on the music'), metin: l('Sahneler müziğin vuruşunda değişir; klip, elle kurgulanmış gibi durur.', 'Scenes change on the beat of the music; the clip looks hand-edited.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Sahneler arası geçişi siz seçin', 'You choose the transition'), metin: l('Kesme, yumuşak, savurma ve yakınlaşma. Hangisini seçerseniz seçin görüntü yine müziğin vuruşunda değişir.', 'Cut, soft, swipe or zoom. Whichever you choose, the picture still changes on the beat.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Yatay ve dikey', 'Horizontal and vertical'), metin: l('Aynı klibin televizyon için yatay, telefon ve sosyal medya için dikey hâli birlikte çıkar.', 'You get the same clip horizontal for TV and vertical for phones and social media.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Dikeyde misafir ortada', 'The guest stays centred in vertical'), metin: l('Dikey klipte program misafiri izler. Yüzü görünmüyorsa gövdesini, o da olmuyorsa bindiği aracı takip eder.', 'In the vertical clip the app follows the guest: their face, or their body if the face isn’t visible, or else the vehicle they are riding.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Soluk çekim canlanır', 'Flat footage comes alive'), metin: l('DJI dronların soluk görünen çekimini tek tuşla canlı renklere çevirir.', 'Turns the flat-looking footage of DJI drones into vivid colour with one key.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Sallanan görüntü yumuşar', 'Shaky footage is smoothed'), metin: l('Elde çekilmiş, titreyen sahneleri yumuşatır; eğik duran ufku düzeltir.', 'Smooths shaky hand-held scenes and straightens a tilted horizon.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Açılış ve kapanış', 'Opening and closing'), metin: l('Klip, misafirin adı ve otelinizin logosuyla açılır, sizin yazdığınız kapanışla biter.', 'The clip opens with the guest’s name and your hotel’s logo and ends with your own closing line.') },
+        { etiket: l('Fotoğraf', 'Photos'), ad: l('En iyi kareler', 'The best frames'), metin: l('Program videonun içinden misafirin kameraya baktığı, güldüğü, gözlerinin açık olduğu net kareleri seçer.', 'From the video, the app picks sharp frames where the guest looks at the camera, smiles and has their eyes open.') },
+        { etiket: l('Fotoğraf', 'Photos'), ad: l('Beğenmediyseniz bir başkası', 'Don’t like it? Get another'), metin: l('İstemediğiniz fotoğrafın yerine aynı çekimden sıradaki en iyi kare gelir.', 'A photo you don’t want is replaced by the next best frame from the same shoot.') },
+        { etiket: l('Fotoğraf', 'Photos'), ad: l('Kolaj ve albüm', 'Collage and album'), metin: l('En iyi dört fotoğraftan logolu bir kolaj ve bütün fotoğraflardan bir dijital albüm hazırlanır.', 'A logo collage from the best four photos and a digital album from all of them.') },
+        { etiket: l('Fotoğraf', 'Photos'), ad: l('Baskıya hazır', 'Ready to print'), metin: l('15×21 ve 20×30 baskı için kopyalar ayrıca çıkar; yüzler kenarda kalmaz.', 'Separate copies for 15×21 and 20×30 cm prints; faces are not cut off at the edge.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Sıradaki misafir beklemez', 'The next guest doesn’t wait'), metin: l('Bir çekim hazırlanırken sıradaki misafirin videolarını eklersiniz; sırası gelince kendiliğinden başlar.', 'While one shoot is being prepared you add the next guest’s videos; it starts on its own when its turn comes.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Yarım kalan iş kaybolmaz', 'Unfinished work isn’t lost'), metin: l('Program kapansa ya da elektrik kesilse de onay bekleyen işler açılışta geri gelir.', 'Even if the app closes or the power goes out, jobs waiting for approval come back when it reopens.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Yedek', 'Backup'), metin: l('Teslim ettikleriniz isterseniz ikinci bir diske de yedeklenir.', 'What you deliver can also be backed up to a second disk.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Dört dil', 'Four languages'), metin: l('Program Türkçe, İngilizce, Almanca ve Rusça kullanılır.', 'The app can be used in Turkish, English, German and Russian.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Açık ve koyu görünüm', 'Light and dark mode'), metin: l('Güneşli tezgâhta açık, loş stüdyoda koyu ekran.', 'A light screen at a sunny desk, a dark one in a dim studio.') },
+      ],
+    },
+    {
+      tur: 'teslim',
+      baslik: l('Misafirin klasöründe ne var', 'What’s in the guest’s folder'),
+      giris: l('Her misafirin kendi klasörü olur. İçine yalnızca onayladıklarınız girer.', 'Every guest gets their own folder. Only what you approved goes in.'),
+      not: l('teslim/Yılmaz Ailesi/2026-11-26/', 'teslim/Yılmaz Ailesi/2026-11-26/'),
+      maddeler: [
+        { ad: l('klip.mp4', 'klip.mp4'), metin: l('Açılışı, en güzel anları ve müziğiyle asıl klip.', 'The main clip, with its opening, best moments and music.') },
+        { ad: l('klip_dikey.mp4', 'klip_dikey.mp4'), metin: l('Aynı klibin dikey hâli: telefon ve sosyal medya için.', 'The same clip in vertical, for phones and social media.'), etiket: STUDIO },
+        { ad: l('klip_15sn.mp4', 'klip_15sn.mp4'), metin: l('Hikâye paylaşımı için 15 saniyelik kısa sürüm (isteğe bağlı).', 'A 15-second short for stories (optional).') },
+        { ad: l('klip_whatsapp.mp4', 'klip_whatsapp.mp4'), metin: l('WhatsApp’tan gönderilebilecek küçük kopya.', 'A small copy that can be sent on WhatsApp.') },
+        { ad: l('fotograflar/', 'fotograflar/'), metin: l('Onayladığınız fotoğraflar.', 'The photos you approved.') },
+        { ad: l('kolaj.jpg', 'kolaj.jpg'), metin: l('En iyi dört fotoğraf, otel logosu ve misafirin adıyla.', 'The best four photos with the hotel logo and the guest’s name.') },
+        { ad: l('album.pdf', 'album.pdf'), metin: l('Kapaklı dijital albüm.', 'A digital album with a cover.') },
+        { ad: l('baski/15x21/', 'baski/15x21/'), metin: l('Baskıya hazır kopyalar (isteğe bağlı).', 'Print-ready copies (optional).') },
+        { ad: l('boomerang.mp4', 'boomerang.mp4'), metin: l('En güzel anın ileri geri oynayan kısa hâli.', 'A short back-and-forth loop of the best moment.') },
+      ],
+    },
+    {
+      tur: 'kartlar',
+      baslik: l('Misafire nasıl verilir', 'How the guest gets it'),
+      maddeler: [
+        { ad: l('Telefona', 'To their phone'), metin: l('Misafir ekrandaki kodu telefonuyla okutur; klip ve fotoğraflar telefonuna iner. İnternet gerekmez, telefonun bilgisayarla aynı Wi-Fi’da olması yeter.', 'The guest scans the code on screen; the clip and photos download to their phone. No internet needed, the phone just has to be on the same Wi-Fi as the computer.'), etiket: STUDIO },
+        { ad: l('USB belleğe', 'To a USB stick'), metin: l('Klasör, takılı belleğe misafirin adıyla kopyalanır.', 'The folder is copied to the inserted stick under the guest’s name.') },
+        { ad: l('Satıştan önce önizleme', 'Preview before the sale'), metin: l('Misafir sonucu, üzerinde "önizleme" yazan kopyayla görür. Satın alınınca temiz dosyalar verilir.', 'The guest sees the result as a copy marked "preview". Once they buy, they get the clean files.') },
       ],
     },
     {
       tur: 'paketler',
-      baslik: l('Starter ve Studio', 'Starter and Studio'),
+      baslik: l('Önce deneyin, sonra paketi seçin', 'Try it first, then choose a plan'),
       giris: l(
-        'İki paket aynı işlem hattını kullanır. Studio, dikey video ve misafirin telefonuna teslim gibi satışı kolaylaştıran parçaları ekler.',
-        'Both plans run the same pipeline. Studio adds the pieces that help selling: vertical video and delivery to the guest\'s phone.',
+        'Redwall Cut henüz genel satışta değil; birkaç işletmeyle birlikte pilot çalışma aşamasında. Fiyatlar açıklanmadı. Deneme süresince bütün özellikler açıktır; hangi paketin size uyduğunu kendi çekimlerinizle görürsünüz.',
+        'Redwall Cut is not on general sale yet; we are running a pilot with a few businesses. Prices have not been announced. During the trial every feature is on, so you can see which plan suits you with your own shoots.',
       ),
-      maddeler: [
-        {
-          ad: l('14 gün deneme', '14-day trial'),
-          metin: l(
-            'Lisanssız ilk 14 gün bütün özellikler açıktır ve çekim sınırı yoktur. Deneme süresince çıktılar filigranlıdır.',
-            'For the first 14 days without a licence every feature is on and there is no limit on shoots. Output is watermarked during the trial.',
-          ),
-        },
-        {
-          ad: l('Fiyat', 'Pricing'),
-          metin: l(
-            'Ürün henüz genel satışta değil. Paket ve lisans koşulları için teklif isteyin.',
-            'The product is not on general sale yet. Ask us for a quote on plans and licence terms.',
-          ),
-        },
-      ],
     },
     {
       tur: 'platformlar',
-      baslik: l('Hangi bilgisayarlarda çalışır', 'Where it runs'),
+      baslik: l('Stüdyodaki bilgisayarda çalışır', 'Runs on the computer in your studio'),
       not: l(
-        'Kurulum dosyası ihtiyaç duyduğu her şeyi içinde getirir. Program kendini güncellemez: yeni sürüm çıktığında haber verir, yeni kurulum dosyası eskisinin üzerine kurulur.',
-        'The installer brings everything it needs. The app does not update itself: it tells you when a new version is out, and the new installer is installed over the old one.',
+        'Kurulum dosyası gereken her şeyi içinde getirir; ayrıca bir şey kurmanız gerekmez. Kurulum dosyası talebinizle birlikte iletilir.',
+        'The installer brings everything it needs; you don’t have to install anything else. The installer is sent to you with your request.',
       ),
       maddeler: [
-        {
-          ad: l('Windows', 'Windows'),
-          metin: l(
-            'Tek kurulum dosyası (.exe). Başlat menüsü ve masaüstü simgesini kurar.',
-            'A single installer (.exe). Adds Start menu and desktop shortcuts.',
-          ),
-        },
-        {
-          ad: l('macOS', 'macOS'),
-          metin: l(
-            'Apple Silicon işlemcili Mac\'ler için .dmg. Intel Mac desteklenmez.',
-            'A .dmg for Macs with Apple Silicon. Intel Macs are not supported.',
-          ),
-        },
-        {
-          ad: l('Linux', 'Linux'),
-          metin: l(
-            '.deb, .rpm, Arch paketi ve .tar.gz. glibc 2.35 ve sonrası: Ubuntu 22.04+, Debian 12+, Fedora 36+.',
-            '.deb, .rpm, an Arch package and a .tar.gz. glibc 2.35 or later: Ubuntu 22.04+, Debian 12+, Fedora 36+.',
-          ),
-        },
+        { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyası hazır. Bu bilgisayarlarda süre henüz ölçülmedi.', 'Installer ready. Processing time has not been measured on these computers yet.') },
+        { ad: l('Mac', 'Mac'), metin: l('Apple işlemcili (M serisi) Mac’ler için kurulum dosyası hazır. Eski, Intel işlemcili Mac’lerde çalışmaz.', 'Installer ready for Macs with Apple chips (M series). It does not run on older Intel Macs.') },
+        { ad: l('Linux', 'Linux'), metin: l('Kurulum dosyaları hazır.', 'Installers ready.') },
       ],
     },
     {
       tur: 'gizlilik',
       baslik: l('Görüntüler bilgisayarınızdan çıkmaz', 'Footage never leaves your computer'),
       giris: l(
-        'Misafir görüntüsü kişisel veridir. Redwall Cut bu yüzden baştan yerelde çalışacak biçimde tasarlandı; KVKK ile ilgili seçenekler Ayarlar\'dadır ve hassas olanlar varsayılan olarak kapalıdır.',
-        'Guest footage is personal data, so Redwall Cut was designed to run locally from the start. The options related to KVKK (Turkey\'s data protection law) live in Settings, and the sensitive ones are off by default.',
+        'Misafirin videosu ve yüzü ona aittir. Redwall Cut her şeyi sizin bilgisayarınızda yapar; videolar hiçbir yere yüklenmez.',
+        'A guest’s video and face belong to them. Redwall Cut does everything on your computer; videos are not uploaded anywhere.',
+      ),
+      not: l(
+        'Misafirden çekim ve paylaşım için izin almak işletmenin sorumluluğundadır.',
+        'Getting the guest’s permission to film and share is the business’s responsibility.',
       ),
       maddeler: [
+        { ad: l('İnternet gerekmez', 'No internet needed'), metin: l('Klip ve fotoğraflar bilgisayarınızda hazırlanır. Telefona teslim de internetsiz, kendi Wi-Fi’ınız üzerinden olur.', 'The clip and photos are prepared on your computer. Delivery to the phone also works without internet, over your own Wi-Fi.') },
+        { ad: l('Yabancı yüzler', 'Strangers’ faces'), metin: l('Arka planda kalan, misafirle ilgisi olmayan yüzleri isterseniz bulanıklaştırırsınız.', 'You can blur faces in the background that have nothing to do with the guest.') },
+        { ad: l('Ne kadar saklanacağını siz belirlersiniz', 'You decide how long it is kept'), metin: l('Teslim ettiğiniz işlerin bilgisayarda kaç gün duracağını ayarlarsınız; süresi dolanları program size hatırlatır.', 'You set how many days delivered jobs stay on the computer; the app reminds you when they expire.') },
+        { ad: l('Onaysız hiçbir şey gitmez', 'Nothing goes out unapproved'), metin: l('Misafire yalnızca sizin baktığınız ve onayladığınız klip ve fotoğraflar verilir.', 'The guest only gets the clip and photos you have looked at and approved.') },
+      ],
+    },
+    {
+      tur: 'sorular',
+      baslik: l('Sık sorulanlar', 'Frequently asked questions'),
+      maddeler: [
         {
-          ad: l('Yerelde işleme', 'Local processing'),
+          ad: l('Ne kadar sürüyor?', 'How long does it take?'),
           metin: l(
-            'Video ve fotoğraflar bilgisayarda işlenir, buluta gönderilmez. Lisans sunucusuna yalnızca anahtar, sürüm, bilgisayar adı ve bilgisayar kimliğinin özeti gider; çekimlere ait hiçbir şey gitmez.',
-            'Videos and photos are processed on the computer and are not uploaded. The licence server only receives the key, the version, the computer name and a hash of the computer ID; nothing about the shoots.',
+            'Gerçek bir dron çekimiyle denedik: 3,5 dakikalık çekimden 60 saniyelik klip, dikey kopyası, 15 saniyelik kısa sürümü ve 10 fotoğraf, bir Mac dizüstünde 2 dakika 7 saniyede çıktı. Çekim uzadıkça süre de uzar. Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
+            'We tried it with a real drone shoot: from 3.5 minutes of footage, a 60-second clip, its vertical copy, a 15-second short and 10 photos were ready in 2 minutes 7 seconds on a Mac laptop. Longer footage takes longer. We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
           ),
         },
         {
-          ad: l('Saklama süresi', 'Retention period'),
+          ad: l('Şimdi satın alabilir miyim?', 'Can I buy it now?'),
           metin: l(
-            'Teslimden sonra belirlediğiniz süre (varsayılan 30 gün) dolunca program uyarır ve süresi dolan işleri listeler. Siz seçmeden silmez; isterseniz otomatik silmeyi açabilirsiniz.',
-            'When the period you set (30 days by default) has passed after delivery, the app warns you and lists the expired jobs. It does not delete without your choice; automatic deletion can be switched on if you want it.',
+            'Henüz değil. Program baştan sona çalışıyor, ama genel satışa çıkmadı: önce birkaç işletmeyle birlikte pilot çalışma yapıyoruz. Katılmak isterseniz bir çekiminizi getirin, klibi birlikte izleyelim.',
+            'Not yet. The app works from start to finish, but it is not on general sale: first we are running a pilot with a few businesses. If you’d like to join, bring one of your shoots and we’ll watch the clip together.',
           ),
         },
         {
-          ad: l('Arka plandaki yüzler', 'Faces in the background'),
+          ad: l('İnternet gerekiyor mu?', 'Do I need internet?'),
           metin: l(
-            'Fotoğraflarda arka planda kalan yüzler bulanıklaştırılır; tek tıkla geri alınır. Klipte gizleme isteğe bağlıdır. Karar yalnızca yüzün boyutuna bakar, kimlik tanıma yapılmaz.',
-            'Background faces in photos are blurred, and one click undoes it. Hiding faces in the clip is optional. The decision looks only at face size; there is no identity recognition.',
+            'Klip ve fotoğrafların hazırlanması için hayır; her şey bilgisayarınızda yapılır. Telefona teslim de internetsiz çalışır, yeter ki misafirin telefonu bilgisayarla aynı Wi-Fi’da olsun.',
+            'Not to prepare the clip and photos; everything happens on your computer. Delivery to the phone also works without internet, as long as the guest’s phone is on the same Wi-Fi as the computer.',
           ),
         },
         {
-          ad: l(
-            'Yüz eşleştirme, yalnızca açık rızayla',
-            'Face matching, only with explicit consent',
-          ),
+          ad: l('Müzikler programla mı geliyor?', 'Does the app come with music?'),
           metin: l(
-            'Bir misafirin önceki çekimlerini bulan bu özellik varsayılan olarak kapalıdır. Her aramadan önce misafirin açık rızasının alındığı sorulur; yüz izleri yalnızca arama sırasında bellekte tutulur, diske yazılmaz. Rızayı almak ve belgelemek işletmenin sorumluluğundadır.',
-            'This feature, which finds a guest\'s earlier shoots, is off by default. Before every search the app asks whether the guest\'s explicit consent was obtained; face signatures are kept in memory only during the search and never written to disk. Obtaining and documenting consent is the business\'s responsibility.',
+            'Hayır. Kullanma hakkına sahip olduğunuz kendi parçalarınızı bir kez programa eklersiniz; program her klip için aralarından seçer. Parçaların kullanım hakkı sizin sorumluluğunuzdadır.',
+            'No. You add your own tracks that you have the right to use, once; the app picks from them for each clip. The rights to the tracks are your responsibility.',
+          ),
+        },
+        {
+          ad: l('Programın seçtiğini beğenmezsem?', 'What if I don’t like what the app picked?'),
+          metin: l(
+            'Onay ekranında fotoğrafı çıkarır ya da yerine başkasını istersiniz; müziği değiştirirsiniz. Daha ince çalışmak isterseniz kurguyu kendi kurgu programınızda açıp elle devam edebilirsiniz.',
+            'On the approval screen you remove a photo or ask for another, and change the music. For finer work you can open the edit in your own editing software and continue by hand.',
+          ),
+        },
+        {
+          ad: l('Teknedeki görevli de karede çıkar mı?', 'Will the boat crew show up in the photos too?'),
+          metin: l(
+            'Çıkabilir. Program görevliyi misafirden ayıramaz. Onay ekranında o fotoğrafı tek tuşla çıkarırsınız.',
+            'They can. The app cannot tell crew from guests. You remove that photo with one key on the approval screen.',
+          ),
+        },
+        {
+          ad: l('Çok uzaktan çektim, fotoğraf çıkar mı?', 'I filmed from far away. Will I get photos?'),
+          metin: l(
+            'Misafir karede çok küçük kalıyorsa yüz fotoğrafı çıkmaz. Program bunu erkenden söyler; misafir yanınızdayken yakından bir çekim daha yapmanız yeterlidir.',
+            'If the guest is too small in the frame, you won’t get face photos. The app tells you early, so you can take a closer shot while the guest is still with you.',
+          ),
+        },
+        {
+          ad: l('Dronum soluk renkli çekiyor, ne olacak?', 'My drone footage looks flat. What then?'),
+          metin: l(
+            'DJI dronların soluk görünen çekimini program tek tuşla canlı renklere çevirir. Bu seçenek açıkken klibin hazırlanması daha uzun sürer.',
+            'The app turns the flat-looking footage of DJI drones into vivid colour with one key. With this option on, the clip takes longer to prepare.',
+          ),
+        },
+        {
+          ad: l('Program kendini güncelliyor mu?', 'Does the app update itself?'),
+          metin: l(
+            'Yeni sürüm çıkınca program haber verir ve tek tuşla indirir; inen dosyanın gerçekten Redwall’dan geldiğini de denetler. Windows’ta kendisi kurup yeniden açılır. Bir çekim hazırlanırken güncelleme başlamaz.',
+            'When a new version is out, the app tells you and downloads it with one key; it also checks that the file really comes from Redwall. On Windows it installs the update and restarts itself. An update never starts while a shoot is being prepared.',
+          ),
+        },
+        {
+          ad: l('Kurulumda uyarı çıkarsa?', 'What if I see a warning during installation?'),
+          metin: l(
+            'Kurulum dosyalarının resmî imzası henüz yok. Bu yüzden Windows ve Mac ilk açılışta "tanınmayan yayıncı" gibi bir uyarı gösterebilir. Bu beklenen bir durumdur.',
+            'The installers are not officially signed yet, so Windows and Mac may show a warning such as "unknown publisher" the first time. This is expected.',
           ),
         },
       ],
     },
     {
       tur: 'kapanis',
-      baslik: l('Kendi çekiminizle deneyin', 'Try it with your own footage'),
+      baslik: l('Bir çekiminizi getirin, klibi birlikte izleyelim.', 'Bring one of your shoots and let’s watch the clip together.'),
       giris: l(
-        'Redwall Cut pilot aşamasına hazırlanıyor. Deneme sürümü ve tanıtım için formu doldurun; ekibimiz sizinle iletişime geçsin.',
-        'Redwall Cut is getting ready for pilots. Fill in the form for a trial build and a walkthrough, and our team will get in touch.',
+        'Redwall Cut pilot çalışma aşamasında; birkaç işletmeyle birlikte deniyoruz. Katılırsanız programı 14 gün boyunca bütün özellikleriyle, ücretsiz kullanırsınız.',
+        'Redwall Cut is in a pilot with a few businesses. If you join, you use the app with every feature for 14 days, free of charge.',
       ),
     },
   ],
   paketSatirlari: [
-    {
-      ozellik: l(
-        'Yatay klip, fotoğraflar, kolaj, albüm, boomerang',
-        'Horizontal clip, photos, collage, album, boomerang',
-      ),
-      starter: l('var', 'yes'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('Müzik kütüphanesi ve iş kuyruğu', 'Music library and job queue'),
-      starter: l('var', 'yes'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('USB belleğe teslim', 'Delivery to a USB stick'),
-      starter: l('var', 'yes'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l(
-        'Saklama süresi ve yüz gizleme seçenekleri',
-        'Retention period and face-hiding options',
-      ),
-      starter: l('var', 'yes'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('Hazır temalar', 'Built-in themes'),
-      starter: l('İlk beş tema', 'First five themes'),
-      studio: l('Altı temanın hepsi', 'All six themes'),
-    },
-    {
-      ozellik: l('Otele özel temalar', 'Hotel-specific themes'),
-      starter: l('yok', 'no'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('Dikey klip (9:16)', 'Vertical clip (9:16)'),
-      starter: l('yok', 'no'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('QR ile teslim', 'QR delivery'),
-      starter: l('yok', 'no'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('AirDrop ile teslim (yalnızca macOS)', 'AirDrop delivery (macOS only)'),
-      starter: l('yok', 'no'),
-      studio: l('var', 'yes'),
-    },
-    {
-      ozellik: l('Arayüz dili seçimi', 'Interface language choice'),
-      starter: l('yok', 'no'),
-      studio: l('var', 'yes'),
-    },
+    { ozellik: l('Klip ve fotoğrafların üzerinde', 'Text on the clip and photos'), deneme: l('"Deneme" yazısı', '"Trial" mark'), starter: l('Yazı yok', 'None'), studio: l('Yazı yok', 'None') },
+    { ozellik: l('Müziğe kurgulu klip, fotoğraflar, kolaj, albüm, baskı kopyaları, USB’ye teslim', 'Clip cut to music, photos, collage, album, print copies, USB delivery'), deneme: VAR, starter: VAR, studio: VAR },
+    { ozellik: l('Dikey klip', 'Vertical clip'), deneme: VAR, starter: YOK, studio: VAR },
+    { ozellik: l('Kod okutarak telefona teslim', 'Delivery to the phone by scanning a code'), deneme: VAR, starter: YOK, studio: VAR },
+    { ozellik: l('Dört dil', 'Four languages'), deneme: VAR, starter: YOK, studio: VAR },
+    { ozellik: l('Temalar (balayı, aile, doğum günü gibi)', 'Themes (honeymoon, family, birthday and more)'), deneme: l('Hepsi', 'All'), starter: l('Hazır temalar', 'Built-in themes'), studio: l('Hepsi ve otelinize özel temalar', 'All, plus themes made for your hotel') },
   ],
 };
 
-/** CMS'ten yönetilmeyen kısa arayüz yazıları (şema etiketleri, erişilebilirlik metinleri). */
+/** "Dört ekran" adımlarının sırasıyla ekran kayıtları (public/images/redwall-cut/ekran/<ad>-light|dark.mp4/.jpg). */
+const EKRAN_ADLARI = ['giris', 'isleme', 'onay', 'teslim'] as const;
+const EKRAN_ACIKLAMALARI: Record<Locale, string[]> = {
+  tr: [
+    'Giriş ekranı: üç video eklenir, misafir adı yazılır, biçim seçilir',
+    'İşleme ekranı: geçen süre ve aşamaların ilerleme çubukları',
+    'Onay ekranı: fotoğraflar gezilir, biri teslimden çıkarılır',
+    'Teslim ekranı: işleme süresi özeti ve misafirin okutacağı kod',
+  ],
+  en: [
+    'Input screen: three videos are added, the guest name is typed, the format is chosen',
+    'Processing screen: elapsed time and progress bars for each stage',
+    'Approval screen: browsing the photos and removing one from the delivery',
+    'Delivery screen: processing time summary and the code the guest scans',
+  ],
+};
+
+/** CMS'ten yönetilmeyen kısa arayüz yazıları (bölüm üst etiketleri, tablo başlıkları, erişilebilirlik metinleri). */
 export const REDWALL_CUT_ARAYUZ = {
   tr: {
     anaSayfa: 'Ana Sayfa',
     yazilim: 'Yazılım',
-    nasilCalisir: 'Nasıl çalıştığını görün',
-    iletisim: 'İletişim bilgileri',
+    ustHero: 'Yazılım ürünü',
+    izleyin: 'Programı izleyin',
+    iletisim: 'İletişim',
+    bugun: 'Bugün',
+    cutIle: 'Redwall Cut ile',
     ozellik: 'Özellik',
     var: 'Var',
     yok: 'Yok',
-    hedef: (sn: number) => `hedef ${sn} sn`,
-    olculen: (a: number, b: number) => `ölçülen ${a}–${b} sn`,
-    gorselAlt: 'Redwall Cut giriş ekranı: video bırakma alanı ve klip ayarları',
-    serit: {
-      aciklama:
-        'Şema: program ham çekimin en iyi sahnelerini seçer, müziğin vuruşuna dizer ve yanına en iyi kareleri koyar.',
-      ham: { ad: 'Ham çekim', not: 'karttaki 4K videolar' },
-      vurus: { ad: 'Müzik', not: 'sahneler vuruşa hizalanır' },
-      klip: { ad: 'Klip', not: '15, 30 ya da 60 saniye' },
-      foto: { ad: 'Fotoğraflar', not: 'en iyi kareler, siz onaylarsınız' },
-      intro: 'intro',
-      kapanis: 'kapanış',
-    },
+    paket: { deneme: 'Deneme', denemeAlt: '14 gün, ücretsiz' },
+    surum: (s: string) => `Güncel kararlı sürüm: ${s}`,
+    ust: {
+      olcum: 'Gerçek ölçüm',
+      karsilastirma: 'Neden',
+      adimlar: 'Nasıl çalışır',
+      ozellikler: 'Özellikler',
+      teslim: 'Teslim',
+      kartlar: 'Teslim',
+      paketler: 'Paketler',
+      platformlar: 'Platformlar',
+      gizlilik: 'Gizlilik',
+      sorular: 'Sorular',
+      kapanis: '',
+      sure: 'Süre',
+    } satisfies Record<BolumTuru, string>,
   },
   en: {
     anaSayfa: 'Home',
     yazilim: 'Software',
-    nasilCalisir: 'See how it works',
-    iletisim: 'Contact details',
+    ustHero: 'Software product',
+    izleyin: 'Watch the app',
+    iletisim: 'Contact',
+    bugun: 'Today',
+    cutIle: 'With Redwall Cut',
     ozellik: 'Feature',
     var: 'Included',
     yok: 'Not included',
-    hedef: (sn: number) => `target ${sn} s`,
-    olculen: (a: number, b: number) => `measured ${a}–${b} s`,
-    gorselAlt: 'Redwall Cut input screen: video drop area and clip settings',
-    serit: {
-      aciklama:
-        'Diagram: the app picks the best scenes of the raw footage, lays them on the beat of the music and adds the best frames.',
-      ham: { ad: 'Raw footage', not: '4K videos on the card' },
-      vurus: { ad: 'Music', not: 'scenes snap to the beat' },
-      klip: { ad: 'Clip', not: '15, 30 or 60 seconds' },
-      foto: { ad: 'Photos', not: 'best frames, approved by you' },
-      intro: 'intro',
-      kapanis: 'outro',
-    },
+    paket: { deneme: 'Trial', denemeAlt: '14 days, free' },
+    surum: (s: string) => `Latest stable version: ${s}`,
+    ust: {
+      olcum: 'Real measurement',
+      karsilastirma: 'Why',
+      adimlar: 'How it works',
+      ozellikler: 'Features',
+      teslim: 'Delivery',
+      kartlar: 'Delivery',
+      paketler: 'Plans',
+      platformlar: 'Platforms',
+      gizlilik: 'Privacy',
+      sorular: 'Questions',
+      kapanis: '',
+      sure: 'Time',
+    } satisfies Record<BolumTuru, string>,
   },
 };
 export type RedwallCutArayuz = (typeof REDWALL_CUT_ARAYUZ)['tr'];
+
+/** Locale'e göre ekran kaydı listesi; sayfa adımları sırayla eşler. */
+export function ekranlar(locale: Locale) {
+  return EKRAN_ADLARI.map((ad, i) => ({ ad, aciklama: EKRAN_ACIKLAMALARI[locale][i] }));
+}

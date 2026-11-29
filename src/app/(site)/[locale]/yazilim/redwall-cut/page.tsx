@@ -2,18 +2,19 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { Barlow_Condensed } from 'next/font/google';
 import type { Metadata } from 'next';
 
-import { Link } from '@/i18n/navigation';
 import { isLocale, pick, type Locale } from '@/lib/locales';
 import { buildMetadata } from '@/lib/metadata';
 import { getProduct } from '@/lib/cms/queries';
-import { JsonLd } from '@/components/seo/JsonLd';
-import { softwareAppJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
-import { cn } from '@/lib/utils';
 import { lexicalToPlainText } from '@/lib/lexicalToPlainText';
-import { mediaUrl } from '@/lib/cms/image';
+import { ACCENT } from '@/lib/theme';
+import { cn } from '@/lib/utils';
+import { Section, Cta, Button, Badge, Accordion } from '@/components/ui';
+import { PageHero } from '@/components/sections/PageHero';
+import { SectionHeading, FeatureCard } from '@/components/sections/page-blocks';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { softwareAppJsonLd, breadcrumbJsonLd, faqPageJsonLd } from '@/lib/jsonLd';
 import {
   REDWALL_CUT_ARAYUZ,
   REDWALL_CUT_KART,
@@ -21,19 +22,13 @@ import {
   REDWALL_CUT_LOGO,
   REDWALL_CUT_SLUG,
   paketHucresi,
+  ekranlar,
   yerellestir,
+  type BolumTuru,
   type Landing,
   type RedwallCutArayuz,
 } from '@/data/redwall-cut';
-
-import './redwall-cut.css';
-
-// Programın başlıklarındaki DIN benzeri dar yazının web karşılığı (Türkçe için latin-ext).
-const display = Barlow_Condensed({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['600', '700'],
-  variable: '--font-rwc',
-});
+import { EkranKaydi } from './EkranKaydi';
 
 // Ürün kaydı CMS'ten okunur (yayında değilse 404) → Payload headers() okur, statik üretilemez.
 export const dynamic = 'force-dynamic';
@@ -42,6 +37,18 @@ const PATH = `/yazilim/${REDWALL_CUT_SLUG}`;
 const DEMO = '/yazilim/demo';
 
 type Bolum = NonNullable<Landing<string>['bolumler']>[number];
+type Madde = NonNullable<Bolum['maddeler']>[number];
+
+/** Menüden ve bağlantılardan gelinen bölümlerin sabit adresleri. */
+const CAPA: Partial<Record<BolumTuru, string>> = {
+  adimlar: 'nasil-calisir',
+  teslim: 'teslim',
+  paketler: 'paketler',
+  gizlilik: 'gizlilik',
+  sorular: 'sorular',
+};
+
+// ── Veri ──────────────────────────────────────────────────────────────────────
 
 /** CMS kaydı + tek dile indirilmiş landing. Landing CMS'te boşsa koddaki başlangıç içeriği gösterilir. */
 async function urunuOku(locale: Locale) {
@@ -49,7 +56,6 @@ async function urunuOku(locale: Locale) {
     ad?: string;
     slogan?: Record<Locale, string>;
     aciklama?: Record<Locale, unknown>;
-    ekranGorselleri?: unknown[];
     landing?: Landing | null;
   } | null;
   if (!urun) return null;
@@ -58,9 +64,27 @@ async function urunuOku(locale: Locale) {
     ad: urun.ad ?? REDWALL_CUT_KART.ad,
     slogan: pick(urun.slogan, locale) ?? REDWALL_CUT_KART.slogan[locale],
     aciklama: lexicalToPlainText(pick(urun.aciklama, locale)) || REDWALL_CUT_KART.aciklama[locale],
-    ekran: urun.ekranGorselleri?.[0],
     landing: yerellestir(dolu ? urun.landing : REDWALL_CUT_LANDING, locale) as Landing<string>,
   };
+}
+
+/**
+ * En yeni kararlı sürüm, lisans sunucusundan (programın kendi güncelleme denetimiyle aynı adres).
+ * Ulaşılamazsa ya da yanıt beklenen biçimde değilse sayfa sürüm göstermez; numara uydurulmaz.
+ */
+async function kararliSurum(): Promise<string | null> {
+  try {
+    const yanit = await fetch(
+      'https://apilicense.redwall.tr/api/versions/latest?current_version=0.0.0&product=redwall-cut&channel=stable',
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) },
+    );
+    if (!yanit.ok) return null;
+    const veri = (await yanit.json()) as { latest?: unknown; is_prerelease?: unknown };
+    const s = typeof veri.latest === 'string' ? veri.latest : '';
+    return veri.is_prerelease === false && /^\d+\.\d+\.\d+$/.test(s) ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({
@@ -79,176 +103,29 @@ export async function generateMetadata({
   });
 }
 
-// ── Yapı taşları ──────────────────────────────────────────────────────────────
+// ── Küçük yapı taşları ────────────────────────────────────────────────────────
 
-function Bolum({
-  id,
-  className,
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
+/** CMS metin alanında satır sonuyla ayrılmış kısımlar ayrı paragraf olur. */
+function Paragraflar({ metin, className }: { metin?: string | null; className?: string }) {
+  const parcalar = (metin ?? '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
   return (
-    <section id={id} className={cn('border-t border-(--rwc-line) py-20 sm:py-24', className)}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
-    </section>
+    <>
+      {parcalar.map((p, i) => (
+        <p key={i} className={cn(i > 0 && 'mt-3', className)}>
+          {p}
+        </p>
+      ))}
+    </>
   );
 }
 
-function Baslik({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <h2 className={cn('rwc-display max-w-2xl text-4xl leading-[1.02] sm:text-5xl', className)}>
-      {children}
-    </h2>
-  );
-}
-
-function AnaDugme({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center justify-center rounded-lg bg-(--rwc-red) px-6 py-3.5 text-base font-bold text-(--rwc-on-red) transition-opacity hover:opacity-90"
-    >
-      {children}
-    </Link>
-  );
-}
-
-// ── Açılış şeması: ham çekim → klip + fotoğraflar ─────────────────────────────
-// Sahne genişlikleri temsilidir (şema); gerçek bir çekimin verisi değildir.
-const HAM = [6, 3, 8, 4, 5, 9, 3, 6, 4, 7, 3, 5, 8, 4, 6, 3, 7, 5, 4, 6, 3, 8, 4, 5];
-const SECILEN = [2, 5, 9, 12, 16, 21];
-
-function SeritSatiri({
-  ad,
-  not,
-  children,
-}: {
-  ad: string;
-  not: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid gap-x-6 gap-y-2 md:grid-cols-[11rem_1fr] md:items-center">
-      <div>
-        <div className="rwc-display text-lg leading-tight">{ad}</div>
-        <div className="text-xs text-(--rwc-muted)">{not}</div>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Serit({ t }: { t: RedwallCutArayuz['serit'] }) {
-  return (
-    <figure className="mt-16 sm:mt-20">
-      <div className="space-y-6 rounded-2xl border border-(--rwc-line) bg-(--rwc-panel) p-5 sm:p-8">
-        <SeritSatiri ad={t.ham.ad} not={t.ham.not}>
-          <div className="flex h-11 gap-[3px]" aria-hidden>
-            {HAM.map((w, i) => {
-              const sira = SECILEN.indexOf(i);
-              return (
-                <span
-                  key={i}
-                  className={cn('rwc-scene', sira >= 0 && 'rwc-pick')}
-                  style={{ flexGrow: w, '--i': sira } as CSSProperties}
-                />
-              );
-            })}
-          </div>
-        </SeritSatiri>
-
-        <SeritSatiri ad={t.klip.ad} not={t.klip.not}>
-          <div className="md:w-[58%]" aria-hidden>
-            <div className="flex h-11 gap-[3px]">
-              <span className="flex w-12 items-center justify-center rounded-[3px] border border-(--rwc-line) text-[10px] text-(--rwc-muted)">
-                {t.intro}
-              </span>
-              {SECILEN.map((_, i) => (
-                <span
-                  key={i}
-                  className="rwc-drop flex-1 rounded-[3px] bg-(--rwc-red)"
-                  style={{ '--i': i } as CSSProperties}
-                />
-              ))}
-              <span className="flex w-14 items-center justify-center rounded-[3px] border border-(--rwc-line) text-[10px] text-(--rwc-muted)">
-                {t.kapanis}
-              </span>
-            </div>
-            {/* müziğin vuruşları: her sahne iki vuruş */}
-            <div className="mt-2 flex h-3 pl-[calc(3rem+3px)] pr-[calc(3.5rem+3px)]">
-              {Array.from({ length: 12 }, (_, i) => (
-                <span key={i} className="flex-1 border-l border-(--rwc-muted)" />
-              ))}
-            </div>
-            <div className="mt-1 pl-[calc(3rem+3px)] text-xs text-(--rwc-muted)">
-              {t.vurus.ad}: {t.vurus.not}
-            </div>
-          </div>
-        </SeritSatiri>
-
-        <SeritSatiri ad={t.foto.ad} not={t.foto.not}>
-          <div className="flex flex-wrap gap-2" aria-hidden>
-            {Array.from({ length: 10 }, (_, i) => (
-              <span
-                key={i}
-                className="rwc-drop aspect-video w-12 rounded-[3px] border border-(--rwc-blush) bg-(--rwc-raised) sm:w-14"
-                style={{ '--i': i * 0.5 + 6 } as CSSProperties}
-              />
-            ))}
-          </div>
-        </SeritSatiri>
-      </div>
-      <figcaption className="mt-3 text-sm text-(--rwc-muted)">{t.aciklama}</figcaption>
-    </figure>
-  );
-}
-
-// ── Süre ölçeği: hedef çizgisi ve ölçülen aralık ──────────────────────────────
-function SureOlcegi({ hedef, enAz, enCok, a }: { hedef: number; enAz: number; enCok: number; a: RedwallCutArayuz }) {
-  const son = Math.ceil((Math.max(hedef, enCok) * 1.08) / 30) * 30; // eksen: 30'un katı
-  const yuzde = (sn: number) => `${(sn / son) * 100}%`;
-  const isaretler = Array.from({ length: son / 30 + 1 }, (_, i) => i * 30);
-  return (
-    <div className="pt-8" role="img" aria-label={`${a.hedef(hedef)}; ${a.olculen(enAz, enCok)}`}>
-      <div className="relative h-14">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-(--rwc-line)" />
-        <div
-          className="absolute top-1/2 h-5 -translate-y-1/2 rounded-sm bg-(--rwc-paper) opacity-80"
-          style={{ left: yuzde(enAz), width: yuzde(enCok - enAz) }}
-        />
-        <div className="absolute inset-y-0 w-0.5 bg-(--rwc-red)" style={{ left: yuzde(hedef) }} />
-        <div
-          className="absolute -top-7 -translate-x-full whitespace-nowrap pr-2 text-sm font-semibold text-(--rwc-red)"
-          style={{ left: yuzde(hedef) }}
-        >
-          {a.hedef(hedef)}
-        </div>
-      </div>
-      <div className="relative h-5 text-xs text-(--rwc-muted)">
-        {isaretler.map((sn) => (
-          <span
-            key={sn}
-            className={cn('absolute', sn === 0 ? '' : sn === son ? '-translate-x-full' : '-translate-x-1/2')}
-            style={{ left: yuzde(sn) }}
-          >
-            {sn}
-          </span>
-        ))}
-      </div>
-      <div className="mt-2 text-right text-sm font-semibold">{a.olculen(enAz, enCok)}</div>
-    </div>
-  );
-}
-
-function Hucre({ deger, t }: { deger: boolean | string; t: RedwallCutArayuz }) {
-  if (typeof deger === 'string') return <span className="text-sm">{deger}</span>;
+function Isaret({ deger, a }: { deger: boolean | string; a: RedwallCutArayuz }) {
+  if (typeof deger === 'string') return <span className="text-sm text-foreground">{deger}</span>;
   return deger ? (
     <>
       <svg
-        className="mx-auto h-5 w-5 text-(--rwc-good)"
+        className="mx-auto h-5 w-5"
+        style={{ color: ACCENT }}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -259,176 +136,314 @@ function Hucre({ deger, t }: { deger: boolean | string; t: RedwallCutArayuz }) {
       >
         <polyline points="20 6 9 17 4 12" />
       </svg>
-      <span className="sr-only">{t.var}</span>
+      <span className="sr-only">{a.var}</span>
     </>
   ) : (
     <>
-      <span className="text-(--rwc-muted)" aria-hidden>
+      <span className="text-muted" aria-hidden>
         –
       </span>
-      <span className="sr-only">{t.yok}</span>
+      <span className="sr-only">{a.yok}</span>
     </>
   );
+}
+
+/** Aynı `etiket`i taşıyan ardışık maddeleri gruplar (özellikler bölümü). */
+function grupla(maddeler: Madde[]) {
+  const gruplar: { ad: string; maddeler: Madde[] }[] = [];
+  for (const m of maddeler) {
+    const ad = m.etiket ?? '';
+    const son = gruplar[gruplar.length - 1];
+    if (son && son.ad === ad) son.maddeler.push(m);
+    else gruplar.push({ ad, maddeler: [m] });
+  }
+  return gruplar;
 }
 
 // ── Bölümler: CMS'teki `tur` görünümü seçer ───────────────────────────────────
 
-function EkranGorseli({ ekran, alt, not }: { ekran: unknown; alt: string; not?: string | null }) {
-  const cmsUrl = mediaUrl(ekran);
-  const boyut = (ekran ?? {}) as { width?: number; height?: number };
-  const ortak = { width: boyut.width ?? 1400, height: boyut.height ?? 820, sizes: '(min-width: 1024px) 640px, 100vw' };
-  return (
-    <figure className="lg:sticky lg:top-24 lg:self-start">
-      <div className="overflow-hidden rounded-xl border border-(--rwc-line) shadow-xl">
-        {cmsUrl ? (
-          <Image {...ortak} alt={alt} src={cmsUrl} className="block h-auto w-full" />
-        ) : (
-          <>
-            <Image {...ortak} alt={alt} src="/images/redwall-cut/arayuz-acik.png" className="block h-auto w-full dark:hidden" />
-            <Image {...ortak} alt={alt} src="/images/redwall-cut/arayuz-koyu.png" className="hidden h-auto w-full dark:block" />
-          </>
-        )}
-      </div>
-      {not && <figcaption className="mt-3 text-sm text-(--rwc-muted)">{not}</figcaption>}
-    </figure>
-  );
-}
-
 function BolumIcerigi({
   b,
   landing,
-  ekran,
+  surum,
   a,
+  locale,
 }: {
   b: Bolum;
   landing: Landing<string>;
-  ekran: unknown;
+  surum: string | null;
   a: RedwallCutArayuz;
+  locale: Locale;
 }) {
   const maddeler = b.maddeler ?? [];
-  const giris = b.giris && <p className="mt-5 max-w-2xl leading-relaxed text-(--rwc-muted)">{b.giris}</p>;
+  const baslik = (
+    <SectionHeading eyebrow={a.ust[b.tur]} title={b.baslik ?? ''} description={b.giris ?? undefined} accent={ACCENT} />
+  );
 
   switch (b.tur) {
-    case 'adimlar':
+    case 'olcum':
       return (
         <>
-          <Baslik>{b.baslik}</Baslik>
-          {giris}
-          <div className="mt-12 grid gap-12 lg:grid-cols-[5fr_7fr]">
-            <ol className="space-y-9">
-              {maddeler.map((m, i) => (
-                <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
-                  <span className="rwc-display text-4xl leading-none text-(--rwc-red)" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <div>
-                    {m.etiket && <div className="text-sm font-semibold text-(--rwc-muted)">{m.etiket}</div>}
-                    <h3 className="rwc-display mt-0.5 text-2xl">{m.ad}</h3>
-                    <p className="mt-2 leading-relaxed text-(--rwc-muted)">{m.metin}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <EkranGorseli ekran={ekran} alt={a.gorselAlt} not={b.not} />
+          {baslik}
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {maddeler.map((m, i) => (
+              <div key={i} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-6">
+                <dt className="order-2 text-sm text-muted">{m.metin}</dt>
+                <dd className="order-1 font-display text-3xl font-bold text-primary">{m.ad}</dd>
+              </div>
+            ))}
+          </dl>
+          {b.not && <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted">{b.not}</p>}
+        </>
+      );
+
+    case 'karsilastirma':
+      return (
+        <>
+          {baslik}
+          <div className="grid gap-6 md:grid-cols-2">
+            {[
+              { ad: a.bugun, liste: maddeler.map((m) => m.ad), vurgu: false },
+              { ad: a.cutIle, liste: maddeler.map((m) => m.metin), vurgu: true },
+            ].map((sutun) => (
+              <div
+                key={sutun.ad}
+                className={cn('rounded-2xl border bg-surface p-7', sutun.vurgu ? 'border-primary/40' : 'border-border')}
+              >
+                <h3
+                  className={cn('font-display text-lg font-bold', sutun.vurgu ? 'text-primary' : 'text-muted')}
+                >
+                  {sutun.ad}
+                </h3>
+                <ol className="mt-5 space-y-4">
+                  {sutun.liste.map((satir, i) => (
+                    <li key={i} className="flex gap-4">
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full font-display text-xs font-bold',
+                          sutun.vurgu ? 'bg-primary/10 text-primary' : 'bg-background text-muted',
+                        )}
+                        aria-hidden
+                      >
+                        {i + 1}
+                      </span>
+                      <span className={cn('leading-relaxed', sutun.vurgu ? 'text-foreground' : 'text-muted')}>
+                        {satir}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         </>
       );
 
-    case 'sure': {
-      const { sureHedef: hedef, sureEnAz: enAz, sureEnCok: enCok } = landing;
-      const olcekVar = !!hedef && !!enAz && !!enCok && enCok >= enAz;
+    case 'adimlar':
       return (
-        <div className={cn('grid gap-12', olcekVar && 'lg:grid-cols-2 lg:items-center')}>
-          <div>
-            <Baslik>{b.baslik}</Baslik>
-            {giris}
-          </div>
-          <div>
-            {olcekVar && <SureOlcegi hedef={hedef} enAz={enAz} enCok={enCok} a={a} />}
-            <ul className="mt-8 space-y-2 border-t border-(--rwc-line) pt-6 leading-relaxed">
-              {maddeler.map((m, i) => (
-                <li key={i} className={i === 0 ? 'font-semibold' : 'text-(--rwc-muted)'}>
-                  {m.metin}
+        <>
+          {baslik}
+          <ol className="space-y-16">
+            {maddeler.map((m, i) => {
+              const ekran = ekranlar(locale)[i];
+              return (
+                <li key={i} className="grid items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-12">
+                  <div>
+                    <div className="flex items-center gap-4">
+                      <span
+                        className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-2 bg-background font-display text-sm font-bold"
+                        style={{ borderColor: ACCENT, color: ACCENT } as CSSProperties}
+                        aria-hidden
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {m.etiket && (
+                        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">{m.etiket}</span>
+                      )}
+                    </div>
+                    <h3 className="mt-5 font-display text-2xl font-bold text-foreground">{m.ad}</h3>
+                    <div className="mt-3 leading-relaxed text-muted">
+                      <Paragraflar metin={m.metin} />
+                    </div>
+                  </div>
+                  {ekran && <EkranKaydi ad={ekran.ad} aciklama={ekran.aciklama} />}
                 </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      );
-    }
-
-    case 'teslim':
-      return (
-        <div className="grid gap-10 lg:grid-cols-[4fr_8fr]">
-          <div>
-            <Baslik>{b.baslik}</Baslik>
-            {giris}
-          </div>
-          <ul className="border-b border-(--rwc-line)">
-            {maddeler.map((m, i) => (
-              <li key={i} className="grid gap-x-6 gap-y-1 border-t border-(--rwc-line) py-4 sm:grid-cols-[13rem_1fr]">
-                <div>
-                  <div className="rwc-display text-xl">{m.ad}</div>
-                  {m.etiket && <div className="rwc-file text-xs text-(--rwc-muted)">{m.etiket}</div>}
-                </div>
-                <p className="leading-relaxed text-(--rwc-muted)">{m.metin}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+              );
+            })}
+          </ol>
+        </>
       );
 
     case 'ozellikler':
       return (
         <>
-          <Baslik>{b.baslik}</Baslik>
-          {giris}
-          <dl className="mt-12 grid gap-x-12 gap-y-9 md:grid-cols-2">
-            {maddeler.map((m, i) => (
-              <div key={i} className="border-l-2 border-(--rwc-red) pl-5">
-                <dt className="rwc-display text-2xl">{m.ad}</dt>
-                <dd className="mt-2 leading-relaxed text-(--rwc-muted)">{m.metin}</dd>
+          {baslik}
+          <div className="space-y-12">
+            {grupla(maddeler).map((g, gi) => (
+              <div key={gi}>
+                {g.ad && <h3 className="mb-5 font-display text-xl font-bold text-foreground">{g.ad}</h3>}
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.maddeler.map((m, i) => (
+                    <FeatureCard key={i} title={m.ad ?? ''} description={m.metin} accent={ACCENT} />
+                  ))}
+                </div>
               </div>
             ))}
-          </dl>
+          </div>
+        </>
+      );
+
+    case 'teslim':
+      return (
+        <>
+          {baslik}
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+            {b.not && (
+              <div className="border-b border-border bg-background px-6 py-3 font-mono text-sm text-muted">{b.not}</div>
+            )}
+            <ul className="divide-y divide-border">
+              {maddeler.map((m, i) => (
+                <li key={i} className="grid gap-x-6 gap-y-1 px-6 py-4 sm:grid-cols-[14rem_1fr]">
+                  <span className="font-mono text-sm font-semibold text-foreground">{m.ad}</span>
+                  <span className="text-sm leading-relaxed text-muted">
+                    {m.metin}
+                    {m.etiket && (
+                      <span className="ml-2 align-middle">
+                        <Badge>{m.etiket}</Badge>
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      );
+
+    case 'kartlar':
+    case 'gizlilik':
+    case 'platformlar':
+      return (
+        <>
+          {baslik}
+          <div className={cn('grid gap-6 sm:grid-cols-2', b.tur !== 'gizlilik' && 'lg:grid-cols-3')}>
+            {maddeler.map((m, i) => (
+              <FeatureCard
+                key={i}
+                title={m.ad ?? ''}
+                accent={ACCENT}
+                description={
+                  <>
+                    {m.metin}
+                    {m.etiket && (
+                      <span className="mt-3 block">
+                        <Badge>{m.etiket}</Badge>
+                      </span>
+                    )}
+                  </>
+                }
+              />
+            ))}
+          </div>
+          {(b.not || (b.tur === 'platformlar' && surum)) && (
+            <div className="mt-8 max-w-3xl space-y-2 text-sm leading-relaxed text-muted">
+              {b.not && <p>{b.not}</p>}
+              {b.tur === 'platformlar' && surum && <p className="font-semibold text-foreground">{a.surum(surum)}</p>}
+            </div>
+          )}
         </>
       );
 
     case 'paketler': {
       const satirlar = landing.paketSatirlari ?? [];
+      const denemeVar = satirlar.some((s) => s.deneme);
       return (
         <>
-          <Baslik>{b.baslik}</Baslik>
-          {giris}
+          {baslik}
           {satirlar.length > 0 && (
-            <table className="mt-10 w-full border-collapse text-left">
-              <thead>
-                <tr className="rwc-display text-2xl">
-                  <th scope="col" className="py-3 pr-3 font-bold">
-                    <span className="sr-only">{a.ozellik}</span>
-                  </th>
-                  <th scope="col" className="w-[24%] px-2 py-3 text-center font-bold sm:w-44">Starter</th>
-                  <th scope="col" className="w-[24%] px-2 py-3 text-center font-bold text-(--rwc-red) sm:w-44">Studio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {satirlar.map((s, i) => (
-                  <tr key={i} className="border-t border-(--rwc-line)">
-                    <th scope="row" className="py-3.5 pr-3 font-normal">{s.ozellik}</th>
-                    <td className="px-2 py-3.5 text-center"><Hucre deger={paketHucresi(s.starter)} t={a} /></td>
-                    <td className="px-2 py-3.5 text-center"><Hucre deger={paketHucresi(s.studio)} t={a} /></td>
+            // Telefonda: her satır başlık + üç küçük sütun (tablo dar ekrana sığmaz).
+            <div className="sm:hidden">
+            {denemeVar && (
+              <p className="mb-3 text-sm text-muted">
+                <strong className="text-foreground">{a.paket.deneme}:</strong> {a.paket.denemeAlt}
+              </p>
+            )}
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+              {satirlar.map((s, i) => (
+                <li key={i} className="px-5 py-4">
+                  <div className="text-sm font-semibold text-foreground">{s.ozellik}</div>
+                  <dl className={cn('mt-3 grid gap-2 text-center', denemeVar ? 'grid-cols-3' : 'grid-cols-2')}>
+                    {[
+                      ...(denemeVar ? [{ ad: a.paket.deneme, deger: s.deneme }] : []),
+                      { ad: 'Starter', deger: s.starter },
+                      { ad: 'Studio', deger: s.studio },
+                    ].map((h) => (
+                      <div key={h.ad} className="relative rounded-lg bg-background px-2 py-2">
+                        <dt className={cn('text-xs font-semibold', h.ad === 'Studio' ? 'text-primary' : 'text-muted')}>
+                          {h.ad}
+                        </dt>
+                        <dd className="mt-1">
+                          <Isaret deger={paketHucresi(h.deger)} a={a} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            </div>
+          )}
+          {satirlar.length > 0 && (
+            // `relative`: hücrelerdeki sr-only yazılar bu kutuya göre konumlansın, yoksa sayfanın dışına taşıp
+            // yatay kaydırma açarlar.
+            <div className="relative hidden overflow-x-auto rounded-2xl border border-border bg-surface sm:block">
+              <table className="w-full min-w-[36rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th scope="col" className="px-5 py-4 text-sm font-semibold text-muted">
+                      {a.ozellik}
+                    </th>
+                    {denemeVar && (
+                      <th scope="col" className="w-36 px-3 py-4 text-center">
+                        <span className="block font-display font-bold text-foreground">{a.paket.deneme}</span>
+                        <span className="block text-xs font-normal text-muted">{a.paket.denemeAlt}</span>
+                      </th>
+                    )}
+                    <th scope="col" className="w-36 px-3 py-4 text-center font-display font-bold text-foreground">
+                      Starter
+                    </th>
+                    <th scope="col" className="w-36 px-3 py-4 text-center font-display font-bold text-primary">
+                      Studio
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {satirlar.map((s, i) => (
+                    <tr key={i}>
+                      <th scope="row" className="px-5 py-3.5 text-sm font-normal text-foreground">
+                        {s.ozellik}
+                      </th>
+                      {denemeVar && (
+                        <td className="px-3 py-3.5 text-center">
+                          <Isaret deger={paketHucresi(s.deneme)} a={a} />
+                        </td>
+                      )}
+                      <td className="px-3 py-3.5 text-center">
+                        <Isaret deger={paketHucresi(s.starter)} a={a} />
+                      </td>
+                      <td className="px-3 py-3.5 text-center">
+                        <Isaret deger={paketHucresi(s.studio)} a={a} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {maddeler.length > 0 && (
-            <div className="mt-10 grid gap-8 border-t border-(--rwc-line) pt-8 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
               {maddeler.map((m, i) => (
-                <div key={i}>
-                  <h3 className="rwc-display text-2xl">{m.ad}</h3>
-                  <p className="mt-2 leading-relaxed text-(--rwc-muted)">{m.metin}</p>
-                </div>
+                <FeatureCard key={i} title={m.ad ?? ''} description={m.metin} accent={ACCENT} />
               ))}
             </div>
           )}
@@ -436,45 +451,31 @@ function BolumIcerigi({
       );
     }
 
-    case 'platformlar':
+    case 'sorular':
       return (
-        <>
-          <Baslik>{b.baslik}</Baslik>
-          {giris}
-          <ul className="mt-12 grid gap-10 md:grid-cols-3">
-            {maddeler.map((m, i) => (
-              <li key={i}>
-                <div className="rwc-display text-4xl">{m.ad}</div>
-                <p className="mt-3 leading-relaxed text-(--rwc-muted)">{m.metin}</p>
-              </li>
-            ))}
-          </ul>
-          {b.not && (
-            <p className="mt-10 max-w-3xl border-t border-(--rwc-line) pt-6 leading-relaxed text-(--rwc-muted)">{b.not}</p>
-          )}
-        </>
-      );
-
-    case 'gizlilik':
-      return (
-        <div className="grid gap-10 lg:grid-cols-[4fr_8fr]">
-          <div>
-            <Baslik>{b.baslik}</Baslik>
-            {giris}
-          </div>
-          <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-            {maddeler.map((m, i) => (
-              <div key={i}>
-                <dt className="rwc-display text-2xl">{m.ad}</dt>
-                <dd className="mt-2 leading-relaxed text-(--rwc-muted)">{m.metin}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="mx-auto max-w-3xl">
+          <SectionHeading eyebrow={a.ust.sorular} title={b.baslik ?? ''} description={b.giris ?? undefined} accent={ACCENT} />
+          <Accordion
+            items={maddeler.map((m) => ({ soru: m.ad ?? '', cevap: <Paragraflar metin={m.metin} /> }))}
+          />
         </div>
       );
 
+    // 'sure' (eski) ve bilinmeyen türler: başlık + madde listesi
     default:
-      return null;
+      return (
+        <>
+          {baslik}
+          <ul className="max-w-3xl space-y-3 text-muted">
+            {maddeler.map((m, i) => (
+              <li key={i}>
+                {m.ad && <strong className="text-foreground">{m.ad} </strong>}
+                {m.metin}
+              </li>
+            ))}
+          </ul>
+        </>
+      );
   }
 }
 
@@ -486,88 +487,77 @@ export default async function RedwallCutPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
 
   // Öteki ürünlerle aynı kural: CMS'te yayında değilse liste, sitemap ve detay birlikte kapanır.
-  const urun = await urunuOku(locale);
+  const [urun, surum] = await Promise.all([urunuOku(locale), kararliSurum()]);
   if (!urun) notFound();
 
   const { ad, landing } = urun;
   const a = REDWALL_CUT_ARAYUZ[locale];
   const bolumler = landing.bolumler ?? [];
   const cta = landing.cta || a.iletisim;
+  const icerik = bolumler.filter((b) => b.tur !== 'kapanis');
+  const kapanis = bolumler.find((b) => b.tur === 'kapanis');
+  const sorular = bolumler.find((b) => b.tur === 'sorular')?.maddeler ?? [];
 
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://redwall.tr';
   const url = `${SITE_URL}/${locale}${PATH}`;
   const appLd = {
     ...softwareAppJsonLd({ name: ad, description: urun.aciklama, url, category: 'MultimediaApplication' }),
     operatingSystem: 'Windows, macOS, Linux',
+    ...(surum ? { softwareVersion: surum } : {}),
   };
   const bcLd = breadcrumbJsonLd([
     { name: a.anaSayfa, url: `${SITE_URL}/${locale}` },
     { name: a.yazilim, url: `${SITE_URL}/${locale}/yazilim` },
     { name: ad, url },
   ]);
-  const ilkBolum = bolumler.find((b) => b.tur !== 'kapanis');
+  const sssLd =
+    sorular.length > 0
+      ? faqPageJsonLd(sorular.filter((m) => m.ad && m.metin).map((m) => ({ question: m.ad!, answer: m.metin! })))
+      : null;
 
   return (
-    <div className={cn('rwc', display.variable)}>
+    <>
       <JsonLd data={appLd} />
       <JsonLd data={bcLd} />
+      {sssLd && <JsonLd data={sssLd} />}
 
-      {/* Açılış */}
-      <section className="rwc-dark relative overflow-hidden">
-        <div className="rwc-dots pointer-events-none absolute inset-0" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="flex items-center gap-3">
-              <Image src={REDWALL_CUT_LOGO} alt="" width={52} height={52} unoptimized priority />
-              <span className="rwc-display text-2xl">{ad}</span>
-            </div>
-            {landing.durum && <p className="text-sm text-(--rwc-muted)">{landing.durum}</p>}
+      <PageHero
+        mark={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Image src={REDWALL_CUT_LOGO} alt="" width={48} height={48} unoptimized priority />
+            <span className="font-display text-xl font-bold">{ad}</span>
+            {landing.durum && <span className="text-sm text-white/60">{landing.durum}</span>}
           </div>
-
-          <h1 className="rwc-display mt-10 max-w-4xl text-5xl leading-[0.98] sm:text-6xl lg:text-7xl">
-            {landing.baslik || urun.slogan}
-          </h1>
-          {landing.giris && <p className="mt-7 max-w-2xl text-lg leading-relaxed opacity-80">{landing.giris}</p>}
-
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <AnaDugme href={DEMO}>{cta}</AnaDugme>
-            {ilkBolum && (
-              <a href="#bolum-1" className="font-semibold underline decoration-(--rwc-red) decoration-2 underline-offset-[6px]">
-                {a.nasilCalisir}
+        }
+        eyebrow={a.ustHero}
+        title={landing.baslik || urun.slogan}
+        description={landing.giris ?? undefined}
+        accent={ACCENT}
+        actions={
+          <>
+            <Button href={DEMO}>{cta}</Button>
+            {CAPA.adimlar && bolumler.some((b) => b.tur === 'adimlar') && (
+              <a
+                href={`#${CAPA.adimlar}`}
+                className="font-semibold text-white underline decoration-2 underline-offset-[6px]"
+                style={{ textDecorationColor: ACCENT }}
+              >
+                {a.izleyin}
               </a>
             )}
-          </div>
+          </>
+        }
+      />
 
-          <Serit t={a.serit} />
-        </div>
-      </section>
+      {icerik.map((b, i) => (
+        <Section key={i} id={CAPA[b.tur]} tone={i % 2 === 1 ? 'muted' : 'default'} className="scroll-mt-16">
+          <BolumIcerigi b={b} landing={landing} surum={surum} a={a} locale={locale} />
+        </Section>
+      ))}
 
-      {bolumler.map((b, i) =>
-        b.tur === 'kapanis' ? (
-          <section key={i} className="rwc-dark relative overflow-hidden">
-            <div className="rwc-dots pointer-events-none absolute inset-0" aria-hidden />
-            <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-              <h2 className="rwc-display max-w-3xl text-5xl leading-[0.98] sm:text-6xl">{b.baslik}</h2>
-              {b.giris && <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-80">{b.giris}</p>}
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <AnaDugme href={DEMO}>{cta}</AnaDugme>
-                <Link href="/iletisim" className="font-semibold underline decoration-(--rwc-red) decoration-2 underline-offset-[6px]">
-                  {a.iletisim}
-                </Link>
-              </div>
-            </div>
-          </section>
-        ) : (
-          // Zeminler sırayla değişir: kâğıt, panel, kâğıt…
-          <Bolum
-            key={i}
-            id={`bolum-${i + 1}`}
-            className={cn('scroll-mt-16', i === 0 && 'border-t-0', i % 2 === 1 && 'bg-(--rwc-panel)')}
-          >
-            <BolumIcerigi b={b} landing={landing} ekran={urun.ekran} a={a} />
-          </Bolum>
-        ),
+      {kapanis && (
+        <Cta baslik={kapanis.baslik ?? ''} aciklama={kapanis.giris ?? undefined} buton={{ etiket: cta, href: DEMO }} />
       )}
-    </div>
+    </>
   );
 }

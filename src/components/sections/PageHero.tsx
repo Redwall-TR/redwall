@@ -11,6 +11,10 @@ interface PageHeroProps {
   chips?: string[];
   /** Oversized faint background mark — pass an svg/icon node. */
   glyph?: React.ReactNode;
+  /** Small mark shown above the eyebrow (e.g. a product logo). */
+  mark?: React.ReactNode;
+  /** Buttons / links under the description. */
+  actions?: React.ReactNode;
 }
 
 /**
@@ -25,6 +29,8 @@ export function PageHero({
   accent = ACCENT,
   chips,
   glyph,
+  mark,
+  actions,
 }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden bg-[#141416] text-white">
@@ -48,6 +54,7 @@ export function PageHero({
       )}
 
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6">
+        {mark && <div className="mb-6">{mark}</div>}
         {eyebrow && (
           <div className="mb-5 flex items-center gap-3">
             <span className="h-px w-8" style={{ backgroundColor: accent }} />
@@ -67,6 +74,8 @@ export function PageHero({
         {description && (
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">{description}</p>
         )}
+
+        {actions && <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">{actions}</div>}
 
         {chips && chips.length > 0 && (
           <ul className="mt-8 flex flex-wrap gap-2">
