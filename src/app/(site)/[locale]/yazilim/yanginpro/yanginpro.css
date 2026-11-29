@@ -1,0 +1,104 @@
+/* YangınPro ürün sayfası infografik animasyonları.
+   Hepsi saf CSS (JS yok); "hareketi azalt" açıksa durur ve son (tam) hâlinde görünür. */
+
+/* Akış hattı: veri paketleri bina → kural motoru → rapor yönünde akar */
+.yp-akis-hat {
+  stroke-dasharray: 6 10;
+  animation: yp-akis 1.2s linear infinite;
+}
+@keyframes yp-akis {
+  to { stroke-dashoffset: -32; }
+}
+
+/* Kural motoru: maddeler sırayla taranır */
+.yp-tara {
+  animation: yp-tara 3.6s ease-in-out infinite;
+}
+@keyframes yp-tara {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--yp-tara-mesafe, 60px)); }
+}
+
+/* Nabız (aktif düğüm) */
+.yp-nabiz {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: yp-nabiz 2.4s ease-out infinite;
+}
+@keyframes yp-nabiz {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Rapor sayfası satırları sırayla dolar */
+.yp-satir {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: yp-satir 4.8s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.35s);
+}
+@keyframes yp-satir {
+  0%, 8% { transform: scaleX(0); }
+  30%, 92% { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* Kontrol listesi: maddeler sırayla işaretlenir (8 sn döngü) */
+.yp-madde {
+  animation: yp-madde 8s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.9s);
+  opacity: 0.45;
+}
+.yp-madde .yp-tik {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: yp-tik 8s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.9s);
+}
+@keyframes yp-madde {
+  0%, 4% { opacity: 0.45; }
+  10%, 90% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+@keyframes yp-tik {
+  0%, 4% { stroke-dashoffset: 24; }
+  10%, 90% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 24; }
+}
+
+/* Zaman çizelgesi: "bugün" işaretçisi yavaşça nabız atar */
+.yp-bugun {
+  animation: yp-bugun 2s ease-in-out infinite alternate;
+}
+@keyframes yp-bugun {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* Karşılaştırma çubukları büyür */
+.yp-cubuk {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: yp-cubuk 5s cubic-bezier(.2,.7,.2,1) infinite;
+  animation-delay: calc(var(--i, 0) * 0.25s);
+}
+@keyframes yp-cubuk {
+  0%, 6% { transform: scaleX(0); }
+  35%, 100% { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-akis-hat,
+  .yp-tara,
+  .yp-nabiz,
+  .yp-satir,
+  .yp-madde,
+  .yp-madde .yp-tik,
+  .yp-bugun,
+  .yp-cubuk {
+    animation: none !important;
+  }
+  .yp-madde { opacity: 1; }
+  .yp-madde .yp-tik { stroke-dashoffset: 0; }
+  .yp-nabiz { opacity: 0; }
+}
