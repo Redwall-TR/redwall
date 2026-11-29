@@ -417,7 +417,19 @@ export interface Product {
      */
     bolumler?:
       | {
-          tur: 'adimlar' | 'sure' | 'teslim' | 'ozellikler' | 'paketler' | 'platformlar' | 'gizlilik' | 'kapanis';
+          tur:
+            | 'olcum'
+            | 'karsilastirma'
+            | 'adimlar'
+            | 'ozellikler'
+            | 'teslim'
+            | 'kartlar'
+            | 'paketler'
+            | 'platformlar'
+            | 'gizlilik'
+            | 'sorular'
+            | 'kapanis'
+            | 'sure';
           baslik?: string | null;
           giris?: string | null;
           /**
@@ -426,11 +438,17 @@ export interface Product {
           not?: string | null;
           maddeler?:
             | {
+                /**
+                 * Ölçümde büyük rakam; karşılaştırmada "Bugün" sütunu; sorularda soru.
+                 */
                 ad?: string | null;
                 /**
-                 * Adımlarda ekran adı (Giriş, Onay…), teslim klasöründe dosya adı. Diğer türlerde boş bırakın.
+                 * Adımlarda ekran adı (Giriş, Onay…); özelliklerde grup adı (Klip, Fotoğraf…: aynı etiketli maddeler bir arada gösterilir); teslim ve kartlarda paket rozeti (örn: Studio). Diğer türlerde boş bırakın.
                  */
                 etiket?: string | null;
+                /**
+                 * Karşılaştırmada "Redwall Cut ile" sütunu; sorularda cevap. Boş satırla ayrılan kısımlar ayrı paragraf olur.
+                 */
                 metin?: string | null;
                 id?: string | null;
               }[]
@@ -439,11 +457,12 @@ export interface Product {
         }[]
       | null;
     /**
-     * Starter ve Studio sütunlarına "var", "yok" ya da kısa bir metin yazın (örn: İlk beş tema).
+     * Deneme, Starter ve Studio sütunlarına "var", "yok" ya da kısa bir metin yazın (örn: Hazır temalar).
      */
     paketSatirlari?:
       | {
           ozellik?: string | null;
+          deneme?: string | null;
           starter?: string | null;
           studio?: string | null;
           id?: string | null;
@@ -1147,6 +1166,7 @@ export interface ProductSelect<T extends boolean = true> {
           | T
           | {
               ozellik?: T;
+              deneme?: T;
               starter?: T;
               studio?: T;
               id?: T;

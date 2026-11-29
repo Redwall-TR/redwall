@@ -18,8 +18,10 @@ import * as migration_20260701_210926_sitesettings_marka from './20260701_210926
 import * as migration_20260702_194453_page_richtext from './20260702_194453_page_richtext';
 import * as migration_20260704_194830_form_rate_limit from './20260704_194830_form_rate_limit';
 import * as migration_20261125_212914_product_landing from './20261125_212914_product_landing';
+import * as migration_20261125_212915_product_landing_v2 from './20261125_212915_product_landing_v2';
 import * as migration_20261126_090000_product_redwall_cut from './20261126_090000_product_redwall_cut';
 import * as migration_20261126_100000_yazilim_metinleri_redwall_cut from './20261126_100000_yazilim_metinleri_redwall_cut';
+import * as migration_20261129_200000_redwall_cut_landing_v2 from './20261129_200000_redwall_cut_landing_v2';
 
 export const migrations = [
   {
@@ -123,6 +125,11 @@ export const migrations = [
     name: '20261125_212914_product_landing',
   },
   {
+    up: migration_20261125_212915_product_landing_v2.up,
+    down: migration_20261125_212915_product_landing_v2.down,
+    name: '20261125_212915_product_landing_v2',
+  },
+  {
     up: migration_20261126_090000_product_redwall_cut.up,
     down: migration_20261126_090000_product_redwall_cut.down,
     name: '20261126_090000_product_redwall_cut',
@@ -131,5 +138,10 @@ export const migrations = [
     up: migration_20261126_100000_yazilim_metinleri_redwall_cut.up,
     down: migration_20261126_100000_yazilim_metinleri_redwall_cut.down,
     name: '20261126_100000_yazilim_metinleri_redwall_cut',
+  },
+  {
+    up: migration_20261129_200000_redwall_cut_landing_v2.up,
+    down: migration_20261129_200000_redwall_cut_landing_v2.down,
+    name: '20261129_200000_redwall_cut_landing_v2',
   },
 ];
