@@ -23,7 +23,20 @@ const tr = {
   yazilim: 'Yazılım',
   demoTalep: 'Demo Talep Et',
   senaryo: 'Örnek kullanım',
-  ekranNotu: 'Görüntüler YangınPro’nun gerçek arayüzünden, demo verisiyle alınmıştır; bina adları kurgusaldır.',
+  temsiliNot: 'Görseller temsilidir; sayılar ve bina adları kurgusaldır. Gerçek arayüzü',
+  canliDemo: {
+    link: 'canlı demoda gösteriyoruz.',
+    ust: 'Canlı demo',
+    baslik: 'Gerçek arayüzü kendi binanızla görün',
+    metin: 'YangınPro’nun arayüzünü herkese açık yayımlamıyoruz. Kurumunuza özel bir oturumda, sizin seçtiğiniz örnek bina üzerinden uçtan uca gösteriyoruz.',
+    cta: 'Canlı demo planlayın',
+    sure: 'Yaklaşık 30 dakika · çevrim içi ya da yerinde',
+    maddeler: [
+      { baslik: 'Bina ve kat bilgisi', metin: 'Örnek binanızın verisini birlikte giriyoruz.' },
+      { baslik: 'Kroki ve kaçış hesabı', metin: 'Kat planı üzerinde yürüme yolunu ve sınırları görüyorsunuz.' },
+      { baslik: 'Analiz ve rapor', metin: 'BYKHY-2007 analizi, BYY-2026 ön değerlendirmesi, PDF ve Excel çıktısı.' },
+    ],
+  },
   kitleNav: 'Kimler için',
   hero: {
     durum: 'BYKHY-2007 · BYY-2026 hazır',
@@ -113,8 +126,7 @@ const tr = {
         'Eksik giderilince yeniden analiz; dosya kanıtıyla kapanır.',
       ],
       cta: 'İdareler için demo isteyin',
-      ekran: 'risk-uyum',
-      ekranAlt: 'YangınPro ana panelinde bina uygunluk dağılımı, iyileşme trendi, risk dağılımı ve yaklaşan görevler',
+      sahne: 'risk' as const,
     },
     {
       id: 'muellifler',
@@ -136,8 +148,7 @@ const tr = {
         'Madde atıflı rapor proje dosyasına eklenir.',
       ],
       cta: 'Müellifler için demo isteyin',
-      ekran: 'kat-krokisi',
-      ekranAlt: 'YangınPro kat krokisi düzenleyicisi: harita üzerinde kat planı, en elverişsiz nokta ve izin verilen kaçış mesafesi',
+      sahne: 'kroki' as const,
     },
     {
       id: 'danismanlar',
@@ -160,8 +171,7 @@ const tr = {
         'Karşılaştırmalı rapor müşteriyle paylaşılır.',
       ],
       cta: 'Danışmanlar için demo isteyin',
-      ekran: 'performans',
-      ekranAlt: 'YangınPro performans ekranı: kıyaslama analizi, iyileşme trendi tahmini ve risk altındaki binalar',
+      sahne: 'karsilastirma' as const,
     },
   ],
   kontrol: {
@@ -182,15 +192,6 @@ const tr = {
       { ad: 'Yangın dolabı aralıkları', madde: 'Md. 94' },
       { ad: 'Söndürücüye erişim mesafesi', madde: 'Md. 99/4' },
       { ad: 'Dedektör yerleşimi', madde: 'Md. 75/5' },
-    ],
-  },
-  galeri: {
-    ust: 'Ekranlar',
-    baslik: 'Gerçek arayüz, demo verisi',
-    ogeler: [
-      { ad: 'eksiklik-listesi', baslik: 'Eksiklik ve öneriler', metin: 'Bina ve kat düzeyinde bulgular, kritiklik ve detay', alt: 'YangınPro analiz sonucunda bina seviyesi eksiklikler ve öneriler tablosu' },
-      { ad: 'bina-formu', baslik: 'Bina formu', metin: 'Bölüm bölüm ilerleme ve zorunlu alan takibi', alt: 'YangınPro bina düzenleme formu: bölümler, doluluk oranları ve kullanım sınıfı seçimi' },
-      { ad: 'madde-arama', baslik: 'Yönetmelik maddesi arama', metin: 'BYKHY-2007 ve BYY-2026 maddeleri ayrı ayrı', alt: 'YangınPro yönetmelik madde arama ekranında BYY-2026 süzgeci seçili, madde 1 ve 2 görünüyor' },
     ],
   },
   ozellik: {
@@ -255,10 +256,6 @@ const tr = {
     baslik: 'Binalarınızı bugünün yönetmeliğine göre değerlendirin, yarınınkine hazırlanın',
     metin: 'Kurumunuza özel bir tanıtımda YangınPro’yu kendi örnek binanız üzerinde görün.',
   },
-  ekranlar: {
-    panel: 'YangınPro ana paneli: toplam bina, detaylı analiz ve ortalama uygunluk göstergeleri, aylık analiz trendi ve en sık karşılaşılan eksiklikler',
-    analiz: 'YangınPro analiz sonucu: değerlendirme dayanağı BYKHY-2007 etiketi, toplam öneri, uyum oranı, kritik öneri ve yönetmelik hesaplama sonuçları',
-  },
 };
 
 type Metin = typeof tr;
@@ -274,7 +271,20 @@ const en: Metin = {
   yazilim: 'Software',
   demoTalep: 'Request a Demo',
   senaryo: 'Example workflow',
-  ekranNotu: 'Screens are taken from the real YangınPro interface with demo data; building names are fictional.',
+  temsiliNot: 'Visuals are illustrative; figures and building names are fictional. We show the real interface',
+  canliDemo: {
+    link: 'in a live demo.',
+    ust: 'Live demo',
+    baslik: 'See the real interface with your own building',
+    metin: 'We do not publish YangınPro’s interface openly. In a session tailored to your organisation we walk through it end to end using a sample building you choose.',
+    cta: 'Book a live demo',
+    sure: 'About 30 minutes · online or on site',
+    maddeler: [
+      { baslik: 'Building and floor data', metin: 'We enter your sample building together.' },
+      { baslik: 'Floor plan and escape', metin: 'See walking paths and limits on the plan.' },
+      { baslik: 'Analysis and report', metin: 'BYKHY-2007 analysis, BYY-2026 preliminary assessment, PDF and Excel output.' },
+    ],
+  },
   kitleNav: 'Who it is for',
   hero: {
     durum: 'BYKHY-2007 · BYY-2026 ready',
@@ -363,8 +373,7 @@ const en: Metin = {
         'Once fixed, a re-analysis closes the file with evidence.',
       ],
       cta: 'Demo for authorities',
-      ekran: 'risk-uyum',
-      ekranAlt: 'YangınPro dashboard with compliance distribution, improvement trend, risk distribution and upcoming tasks',
+      sahne: 'risk' as const,
     },
     {
       id: 'muellifler',
@@ -380,8 +389,7 @@ const en: Metin = {
       ],
       senaryo: ['Occupancy class and floors are entered at concept stage.', 'Floor plans are drawn; escape distances calculated.', 'Deficiencies are resolved in the design.', 'The article-referenced report goes into the project file.'],
       cta: 'Demo for designers',
-      ekran: 'kat-krokisi',
-      ekranAlt: 'YangınPro floor-plan editor on a map showing the worst-case point and the permitted escape distance',
+      sahne: 'kroki' as const,
     },
     {
       id: 'danismanlar',
@@ -398,8 +406,7 @@ const en: Metin = {
       ],
       senaryo: ['Client buildings are added.', 'A first analysis sets the baseline and priorities.', 'Re-analysis after remediation.', 'A comparative report is shared with the client.'],
       cta: 'Demo for consultancies',
-      ekran: 'performans',
-      ekranAlt: 'YangınPro performance view: benchmark analysis, improvement forecast and at-risk buildings',
+      sahne: 'karsilastirma' as const,
     },
   ],
   kontrol: {
@@ -415,15 +422,6 @@ const en: Metin = {
       { ad: 'Hose-reel spacing', madde: 'Art. 94' },
       { ad: 'Extinguisher travel distance', madde: 'Art. 99/4' },
       { ad: 'Detector placement', madde: 'Art. 75/5' },
-    ],
-  },
-  galeri: {
-    ust: 'Screens',
-    baslik: 'Real interface, demo data',
-    ogeler: [
-      { ad: 'eksiklik-listesi', baslik: 'Deficiencies & recommendations', metin: 'Building and floor findings with criticality', alt: 'YangınPro building-level deficiencies and recommendations table' },
-      { ad: 'bina-formu', baslik: 'Building form', metin: 'Section-by-section progress and required fields', alt: 'YangınPro building form with sections, completion and occupancy class' },
-      { ad: 'madde-arama', baslik: 'Regulation article search', metin: 'BYKHY-2007 and BYY-2026 articles separately', alt: 'YangınPro article search with the BYY-2026 filter selected' },
     ],
   },
   ozellik: {
@@ -464,10 +462,6 @@ const en: Metin = {
   kapanis: {
     baslik: 'Assess your buildings against today’s regulation and prepare for tomorrow’s',
     metin: 'See YangınPro on your own sample building in a tailored walkthrough.',
-  },
-  ekranlar: {
-    panel: 'YangınPro dashboard: total buildings, detailed analyses, average compliance, monthly trend and most common deficiencies',
-    analiz: 'YangınPro analysis result with the BYKHY-2007 assessment basis tag, total recommendations, compliance rate and calculation results',
   },
 };
 
