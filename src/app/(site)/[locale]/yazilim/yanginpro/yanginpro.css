@@ -102,3 +102,40 @@
   .yp-madde .yp-tik { stroke-dashoffset: 0; }
   .yp-nabiz { opacity: 0; }
 }
+
+/* ── Temsili arayüz sahneleri ──────────────────────────────────────────────
+   Tek seferlik animasyonlar yalnız sahne görünür olunca ([data-gorunur], Gorunur.tsx) oynar;
+   JS yoksa ya da "hareketi azalt" açıksa öğeler doğrudan son hâlinde görünür. */
+@property --yp-n {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+.yp-sayac { counter-reset: yp var(--yp-n); }
+.yp-sayac::after { content: counter(yp); }
+.yp-ciz { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+[data-gorunur] .yp-sayac { animation: yp-say 1.8s cubic-bezier(.2,.7,.2,1) both; }
+[data-gorunur] .yp-ciz { animation: yp-ciz 2.2s ease-out both; animation-delay: calc(var(--i, 0) * .25s + var(--gecikme, 0s)); }
+[data-gorunur] .yp-belir { animation: yp-belir .6s ease-out both; animation-delay: calc(var(--i, 0) * .3s + var(--gecikme, 0s)); }
+[data-gorunur] .yp-dilim { animation: yp-dilim 1.6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * .15s); }
+[data-gorunur] .yp-halka { animation: yp-halka 1.8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--gecikme, 0s); }
+[data-gorunur] .yp-buyu { transform-origin: left center; animation: yp-buyu 1.4s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * .2s + var(--gecikme, 0s)); }
+
+@keyframes yp-say { from { --yp-n: 0; } }
+@keyframes yp-ciz { from { stroke-dashoffset: 1; } }
+@keyframes yp-belir { from { opacity: 0; transform: translateY(8px); } }
+@keyframes yp-dilim { from { stroke-dasharray: 0 400; } }
+@keyframes yp-halka { from { stroke-dasharray: 0 100; } }
+@keyframes yp-buyu { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-gorunur] .yp-sayac,
+  [data-gorunur] .yp-ciz,
+  [data-gorunur] .yp-belir,
+  [data-gorunur] .yp-dilim,
+  [data-gorunur] .yp-halka,
+  [data-gorunur] .yp-buyu {
+    animation: none !important;
+  }
+}

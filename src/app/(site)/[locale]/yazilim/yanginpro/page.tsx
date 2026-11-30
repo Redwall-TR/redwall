@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
@@ -14,6 +13,7 @@ import { SectionHeading, FeatureCard } from '@/components/sections/page-blocks';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { softwareAppJsonLd, breadcrumbJsonLd, faqPageJsonLd } from '@/lib/jsonLd';
 import { AkisInfografik, IkiYonetmelik, KontrolListesi, ZamanCizelgesi } from './Infografikler';
+import { PanelSahnesi, RaporSahnesi, SAHNE } from './Sahneler';
 import { METIN } from './metin';
 
 // Ürün kaydı CMS'ten okunur (yayında değilse 404) → Payload headers() okur, statik üretilemez.
@@ -23,7 +23,6 @@ export const dynamic = 'force-dynamic';
 const SLUG = 'yanginpro';
 const PATH = `/yazilim/${SLUG}`;
 const DEMO = '/yazilim/demo';
-const EKRAN = '/images/yanginpro/ekran';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,38 +36,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     gorselUrl: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://redwall.tr'}/images/yanginpro/og.jpg`,
     keywords: t.meta.anahtar,
   });
-}
-
-/** Uygulamadan alınmış gerçek ekran görüntüsü, tarayıcı çerçevesinde. */
-function Ekran({
-  ad,
-  alt,
-  oncelikli = false,
-  sizes = '(min-width: 1024px) 60vw, 100vw',
-}: {
-  ad: string;
-  alt: string;
-  oncelikli?: boolean;
-  sizes?: string;
-}) {
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-2xl shadow-black/10">
-      <div className="flex items-center gap-1.5 border-b border-border px-3 py-2" aria-hidden>
-        <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-amber/70" />
-        <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
-      </div>
-      <Image
-        src={`${EKRAN}/${ad}.webp`}
-        alt={alt}
-        width={1600}
-        height={1000}
-        sizes={sizes}
-        priority={oncelikli}
-        className="block h-auto w-full"
-      />
-    </div>
-  );
 }
 
 function Tik() {
@@ -134,12 +101,15 @@ export default async function YanginProPage({ params }: { params: Promise<{ loca
         chips={t.hero.cipler}
       />
 
-      {/* Hero altı: gerçek ekran + kısa olgular */}
+      {/* Hero altı: temsili panel + kısa olgular */}
       <section className="bg-background">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="relative z-10 -mt-10 sm:-mt-14">
-            <Ekran ad="panel" alt={t.ekranlar.panel} oncelikli sizes="(min-width: 1152px) 1104px, 100vw" />
-            <p className="mt-3 text-center text-xs text-muted">{t.ekranNotu}</p>
+            <PanelSahnesi locale={locale} />
+            <p className="mt-3 text-center text-xs text-muted">
+              {t.temsiliNot}{' '}
+              <a href="#canli-demo" className="font-semibold underline underline-offset-4" style={{ color: ACCENT }}>{t.canliDemo.link}</a>
+            </p>
           </div>
           <dl className="grid gap-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
             {t.olgular.map((o) => (
@@ -209,14 +179,16 @@ export default async function YanginProPage({ params }: { params: Promise<{ loca
             </ul>
           </div>
           <div className="lg:col-span-3">
-            <Ekran ad="analiz-sonucu" alt={t.ekranlar.analiz} />
+            <RaporSahnesi locale={locale} />
           </div>
         </div>
         <p className="mt-10 max-w-3xl text-xs leading-relaxed text-muted">{t.yonetmelik.dipnot}</p>
       </Section>
 
       {/* Hedef kitleler */}
-      {t.kitleler.map((k, n) => (
+      {t.kitleler.map((k, n) => {
+        const Sahne = SAHNE[k.sahne];
+        return (
         <Section key={k.id} id={k.id} tone={n % 2 === 1 ? 'muted' : 'default'} className="scroll-mt-32">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div className={n % 2 === 1 ? 'lg:order-2' : ''}>
@@ -249,11 +221,12 @@ export default async function YanginProPage({ params }: { params: Promise<{ loca
               </div>
             </div>
             <div className={n % 2 === 1 ? 'lg:order-1' : ''}>
-              <Ekran ad={k.ekran} alt={k.ekranAlt} />
+              <Sahne locale={locale} />
             </div>
           </div>
         </Section>
-      ))}
+        );
+      })}
 
       {/* Yerinde kontrol */}
       <Section tone="dark">
@@ -280,21 +253,30 @@ export default async function YanginProPage({ params }: { params: Promise<{ loca
         </div>
       </Section>
 
-      {/* Ekranlar */}
-      <Section id="ekranlar" className="scroll-mt-32">
-        <SectionHeading eyebrow={t.galeri.ust} title={t.galeri.baslik} description={t.ekranNotu} accent={ACCENT} />
-        <div className="grid gap-8 md:grid-cols-2">
-          {t.galeri.ogeler.map((g, k) => (
-            <figure key={g.ad} className={k === 0 ? 'md:col-span-2' : undefined}>
-              <a href={`${EKRAN}/${g.ad}.webp`} target="_blank" rel="noopener" className="block rounded-xl transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                <Ekran ad={g.ad} alt={g.alt} sizes={k === 0 ? '(min-width: 1152px) 1104px, 100vw' : '(min-width: 768px) 50vw, 100vw'} />
-              </a>
-              <figcaption className="mt-3">
-                <span className="font-semibold text-foreground">{g.baslik}</span>
-                <span className="text-sm text-muted"> · {g.metin}</span>
-              </figcaption>
-            </figure>
-          ))}
+      {/* Canlı demo: gerçek arayüz yalnız burada */}
+      <Section id="canli-demo" className="scroll-mt-32">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8 sm:p-12">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-15 blur-3xl" style={{ backgroundColor: ACCENT }} aria-hidden />
+          <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
+            <div>
+              <SectionHeading eyebrow={t.canliDemo.ust} title={t.canliDemo.baslik} description={t.canliDemo.metin} accent={ACCENT} />
+              <div className="-mt-4 flex flex-wrap items-center gap-4">
+                <Button href={DEMO}>{t.canliDemo.cta}</Button>
+                <span className="text-sm text-muted">{t.canliDemo.sure}</span>
+              </div>
+            </div>
+            <ol className="space-y-4">
+              {t.canliDemo.maddeler.map((m, j) => (
+                <li key={m.baslik} className="flex gap-4 rounded-2xl border border-border bg-background p-4">
+                  <span className="font-display text-2xl font-bold" style={{ color: ACCENT }} aria-hidden>{String(j + 1).padStart(2, '0')}</span>
+                  <div>
+                    <p className="font-semibold text-foreground">{m.baslik}</p>
+                    <p className="mt-0.5 text-sm text-muted">{m.metin}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </Section>
 
