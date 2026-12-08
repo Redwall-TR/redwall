@@ -29,10 +29,16 @@ export function indirmeleriOku(veri: unknown): Indirmeler | null {
   return Object.keys(sonuc).length ? sonuc : null;
 }
 
-/** Sunucuya ulaşılamazsa null: sayfa indirme düğmesi göstermez, adres uydurulmaz. */
+/**
+ * Sunucuya ulaşılamazsa null: sayfa indirme düğmesi göstermez, adres uydurulmaz.
+ *
+ * Yanıt önbelleğe alınmaz. Süreli önbellekte Next.js süre dolduktan sonraki ilk ziyaretçiye yine eski yanıtı
+ * verir ve arkada yeniler; az ziyaret alan sayfada yeni sürüm çıktıktan sonra düğmede eski numara görünüyordu,
+ * oysa bağlantı yeni dosyayı indiriyordu.
+ */
 export async function indirmeler(): Promise<Indirmeler | null> {
   try {
-    const yanit = await fetch(INDIRME_KAYNAGI, { next: { revalidate: 300 }, signal: AbortSignal.timeout(2500) });
+    const yanit = await fetch(INDIRME_KAYNAGI, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
     return yanit.ok ? indirmeleriOku(await yanit.json()) : null;
   } catch {
     return null;

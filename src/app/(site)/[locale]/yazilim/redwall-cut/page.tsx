@@ -79,7 +79,7 @@ async function kararliSurum(): Promise<string | null> {
   try {
     const yanit = await fetch(
       'https://apilicense.redwall.tr/api/versions/latest?current_version=0.0.0&product=redwall-cut&channel=stable',
-      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) },
+      { cache: 'no-store', signal: AbortSignal.timeout(2500) },
     );
     if (!yanit.ok) return null;
     const veri = (await yanit.json()) as { latest?: unknown; is_prerelease?: unknown };
@@ -499,9 +499,9 @@ export default async function RedwallCutPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
 
   // Öteki ürünlerle aynı kural: CMS'te yayında değilse liste, sitemap ve detay birlikte kapanır.
-  const [urun, ortakSurum, indirme] = await Promise.all([urunuOku(locale), kararliSurum(), indirmeler()]);
-  // Sürümler platform başınadır: indirme listesi varsa güncel sürüm oradan okunur.
-  const surum = indirme ? enYeniSurum(indirme) : ortakSurum;
+  const [urun, indirme] = await Promise.all([urunuOku(locale), indirmeler()]);
+  // Sürümler platform başınadır: indirme listesi varsa güncel sürüm oradan okunur; ortak sürüm yalnızca yedektir.
+  const surum = indirme ? enYeniSurum(indirme) : await kararliSurum();
   if (!urun) notFound();
 
   const { ad, landing } = urun;
