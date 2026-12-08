@@ -9,18 +9,22 @@ export type Indirmeler = Partial<Record<Platform, Indirme>>;
 
 const SUNUCU = 'https://apilicense.redwall.tr';
 export const INDIRME_KAYNAGI = `${SUNUCU}/api/products/redwall-cut/downloads`;
+/** Platformun kalıcı indirme adresi: her zaman en yeni kararlı kurulum dosyasına yönlendirir. */
+export const indirmeAdresi = (p: Platform) => `${SUNUCU}/api/products/redwall-cut/download/${p}`;
 
-/** Sunucunun yanıtını doğrular: beklenen biçimde olmayan ya da başka bir adrese giden kayıt gösterilmez. */
+/**
+ * Sunucunun yanıtından sürümü ve biçimleri okur. Adres yanıttan alınmaz, burada kurulur: sunucu kendi adresini
+ * vekil sunucunun arkasında "http://" ile bildiriyordu ve kutu bu yüzden hiç görünmüyordu (yayında görüldü).
+ */
 export function indirmeleriOku(veri: unknown): Indirmeler | null {
   const platformlar = (veri as { platforms?: unknown } | null)?.platforms;
   if (!platformlar || typeof platformlar !== 'object') return null;
   const sonuc: Indirmeler = {};
   for (const p of PLATFORMLAR) {
-    const k = (platformlar as Record<string, { version?: unknown; url?: unknown; formats?: unknown }>)[p];
+    const k = (platformlar as Record<string, { version?: unknown; formats?: unknown }>)[p];
     if (!k || typeof k.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(k.version)) continue;
-    if (typeof k.url !== 'string' || !k.url.startsWith(`${SUNUCU}/`)) continue;
     const bicimler = Array.isArray(k.formats) ? k.formats.filter((b): b is string => typeof b === 'string' && /^[a-z]+$/.test(b)) : [];
-    sonuc[p] = { surum: k.version, adres: k.url, bicimler };
+    sonuc[p] = { surum: k.version, adres: indirmeAdresi(p), bicimler };
   }
   return Object.keys(sonuc).length ? sonuc : null;
 }
