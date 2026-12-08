@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { enYeniSurum, indirmeleriOku, platformuBul } from './redwallCutIndirme';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { enYeniSurum, indirmeler, indirmeleriOku, platformuBul } from './redwallCutIndirme';
 
 const adres = (p: string) => `https://apilicense.redwall.tr/api/products/redwall-cut/download/${p}`;
 
@@ -58,5 +58,26 @@ describe('indirmeleriOku', () => {
         },
       }),
     ).toEqual({ linux: { surum: '0.1.4', adres: adres('linux'), bicimler: ['deb'] } });
+  });
+});
+
+describe('indirmeler', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('her istekte sunucuya sorar: yeni sürüm çıkınca düğmedeki numara eski kalmaz', async () => {
+    const yanit = (surum: string) => ({ ok: true, json: async () => ({ platforms: { windows: { version: surum, formats: ['exe'] } } }) });
+    const getir = vi.fn().mockResolvedValueOnce(yanit('0.1.3')).mockResolvedValueOnce(yanit('0.1.4'));
+    vi.stubGlobal('fetch', getir);
+    expect((await indirmeler())?.windows?.surum).toBe('0.1.3');
+    expect((await indirmeler())?.windows?.surum).toBe('0.1.4');
+    for (const [, secenek] of getir.mock.calls) {
+      expect(secenek.cache).toBe('no-store');
+      expect(secenek.next).toBeUndefined(); // süreli önbellek ilk ziyaretçiye eski yanıtı verir
+    }
+  });
+
+  it('sunucuya ulaşılamazsa null döner', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ağ yok')));
+    expect(await indirmeler()).toBeNull();
   });
 });
