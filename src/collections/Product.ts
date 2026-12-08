@@ -108,7 +108,7 @@ export const Product: CollectionConfig = {
           'Yalnızca özel tanıtım sayfası olan ürünlerde kullanılır (şu an: Redwall Cut). Boş bırakılan alan sayfada gösterilmez.',
       },
       fields: [
-        { name: 'durum', type: 'text', label: 'Durum satırı', localized: true, admin: { description: 'Logonun yanındaki kısa not. Örn: Ön sürüm. Pilot aşamasına hazırlanıyor.' } },
+        { name: 'durum', type: 'text', label: 'Durum satırı', localized: true, admin: { description: 'Logonun yanındaki kısa not. Örn: 14 gün ücretsiz deneme.' } },
         { name: 'baslik', type: 'text', label: 'Açılış başlığı', localized: true },
         { name: 'giris', type: 'textarea', label: 'Açılış metni', localized: true },
         { name: 'cta', type: 'text', label: 'Çağrı düğmesi yazısı', localized: true, admin: { description: 'Açılışta ve sayfa sonunda kullanılır; demo formuna gider.' } },

@@ -34,15 +34,27 @@ describe('indirmeleriOku', () => {
     expect(enYeniSurum({ windows: { surum: '0.1.9', adres: '', bicimler: [] }, macos: { surum: '0.1.10', adres: '', bicimler: [] } })).toBe('0.1.10');
   });
 
-  it('beklenmeyen yanıtı ve başka adrese giden kaydı göstermez', () => {
+  it('adresi yanıttan almaz, kendisi kurar', () => {
+    // Yayındaki sunucu adresini "http://" ile bildiriyordu; başka bir adres yazsa da bağlantı değişmez.
+    const liste = indirmeleriOku({
+      platforms: {
+        windows: { version: '0.1.2', url: 'http://apilicense.redwall.tr/api/products/redwall-cut/download/windows', formats: ['exe'] },
+        macos: { version: '0.1.2', url: 'https://kotu.example/kurulum.dmg', formats: ['dmg'] },
+      },
+    });
+    expect(liste?.windows?.adres).toBe(adres('windows'));
+    expect(liste?.macos?.adres).toBe(adres('macos'));
+  });
+
+  it('beklenmeyen yanıtı ve ön sürümü göstermez', () => {
     expect(indirmeleriOku(null)).toBeNull();
     expect(indirmeleriOku({ error: 'not_found' })).toBeNull();
     expect(
       indirmeleriOku({
         platforms: {
-          windows: { version: '0.1.5', url: 'https://kotu.example/kurulum.exe', formats: ['exe'] },
-          macos: { version: '0.1.5-beta.2', url: adres('macos'), formats: ['dmg'] },
-          linux: { version: '0.1.4', url: adres('linux'), formats: ['deb', '../x', 7] },
+          macos: { version: '0.1.5-beta.2', formats: ['dmg'] },
+          linux: { version: '0.1.4', formats: ['deb', '../x', 7] },
+          amiga: { version: '1.0.0', formats: ['adf'] },
         },
       }),
     ).toEqual({ linux: { surum: '0.1.4', adres: adres('linux'), bicimler: ['deb'] } });
