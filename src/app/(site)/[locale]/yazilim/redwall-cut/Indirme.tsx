@@ -4,9 +4,11 @@ import { useSyncExternalStore } from 'react';
 
 import { PLATFORMLAR, platformuBul, type Indirmeler, type Platform } from '@/lib/redwallCutIndirme';
 
+/** İstemci bileşenine sunucudan geçer: yalnızca düz yazı taşır, fonksiyon taşıyamaz. */
 export type IndirmeMetinleri = {
   baslik: string;
-  indir: (platform: string, surum: string) => string;
+  /** "{platform} için indir · {surum}" kalıbı */
+  indir: string;
   digerleri: string;
   hepsi: string;
   macNotu: string;
@@ -24,6 +26,8 @@ const abonelikYok = () => () => {}; // tarayıcı bilgisi sayfa açıkken deği�
 export function Indirme({ liste, m }: { liste: Indirmeler; m: IndirmeMetinleri }) {
   // Tarayıcı bilgisi yalnızca istemcide vardır; sunucudaki ilk çizim platformsuzdur (hydration uyuşur).
   const benim = useSyncExternalStore<Platform | null>(abonelikYok, () => platformuBul(navigator.userAgent), () => null);
+
+  const indir = (p: Platform) => m.indir.replace('{platform}', m.platform[p]).replace('{surum}', liste[p]!.surum);
 
   const one = benim && liste[benim] ? benim : null;
   const kalan = PLATFORMLAR.filter((p) => p !== one && liste[p]);
@@ -52,7 +56,7 @@ export function Indirme({ liste, m }: { liste: Indirmeler; m: IndirmeMetinleri }
                     : 'inline-flex items-center justify-center rounded-lg border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary'
                 }
               >
-                {i === 0 ? m.indir(m.platform[one], liste[one]!.surum) + (b.ad ? ` (${b.ad})` : '') : b.ad}
+                {i === 0 ? indir(one) + (b.ad ? ` (${b.ad})` : '') : b.ad}
               </a>
             ))}
           </div>
@@ -70,7 +74,7 @@ export function Indirme({ liste, m }: { liste: Indirmeler; m: IndirmeMetinleri }
                 </span>
                 {baglantilar(p).map((b) => (
                   <a key={b.href} href={b.href} className="font-semibold text-primary hover:underline">
-                    {b.ad || m.indir(m.platform[p], liste[p]!.surum)}
+                    {b.ad || indir(p)}
                   </a>
                 ))}
               </li>
