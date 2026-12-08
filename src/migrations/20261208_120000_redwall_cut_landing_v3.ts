@@ -7,6 +7,8 @@ import { REDWALL_CUT_LANDING_V2 } from './veri/redwall-cut-v2'
 // Veri migration'ı: Redwall Cut tanıtım sayfasını v2'den v3'e taşır. v3: kurulum dosyası artık sayfadan iniyor
 // ("talebinizle birlikte iletilir" kalktı, "Nasıl denerim?" sorusu eklendi) ve ölçümün yapıldığı bilgisayar
 // adıyla yazılıyor (M1 Pro işlemcili MacBook Pro).
+// Ayrıca program satışta: "pilot" ve "fiyatlar açıklanmadı" kalktı, fiyat için teklife yönlendiriliyor; gruplama,
+// intro kütüphanesi, sosyal medya klipleri ve 60 fps özellik listesine girdi.
 //
 // Panelde yapılan düzenlemeyi ezmemek için içerik yalnızca TR ve EN hâlâ v2 ile birebir aynıysa değişir.
 // DİKKAT: payload.* çağrılarına `req` geçilir; yoksa migration transaction'ı ile deadlock olur.

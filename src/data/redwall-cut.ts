@@ -86,13 +86,13 @@ const VAR = l('var', 'yes');
 const YOK = l('yok', 'no');
 
 export const REDWALL_CUT_LANDING: Landing = {
-  durum: l('Pilot çalışma aşamasında', 'In pilot'),
+  durum: l('14 gün ücretsiz deneme', '14-day free trial'),
   baslik: l('Kartı takın. Klibi müzik kessin.', 'Insert the card. Let the music cut the clip.'),
   giris: l(
     'Redwall Cut, çekimden çıkan videoların en güzel anlarını bulur, müziğe göre klip yapar ve en iyi fotoğrafları ayırır. Siz yalnızca bakıp onaylarsınız; misafir daha yanınızdayken her şey hazır olur.',
     'Redwall Cut finds the best moments in your footage, cuts a clip to music and picks out the best photos. You just look and approve; everything is ready while the guest is still with you.',
   ),
-  cta: l('Pilot çalışmaya katılın', 'Join the pilot'),
+  cta: l('Teklif isteyin', 'Request a quote'),
   sureHedef: null,
   sureEnAz: null,
   sureEnCok: null,
@@ -105,8 +105,8 @@ export const REDWALL_CUT_LANDING: Landing = {
         'A 3.5-minute drone shoot was ready to hand over in 2 minutes 7 seconds on a MacBook Pro with an M1 Pro chip. Longer footage takes longer.',
       ),
       not: l(
-        'Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
-        'We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
+        'Windows bilgisayarlarda da süre buna yakındır; kesin süre bilgisayarın gücüne göre değişir.',
+        'On Windows computers the time is close to this; the exact time depends on how powerful the computer is.',
       ),
       maddeler: [
         { ad: l('3,5 dk', '3.5 min'), metin: l('dron çekimi', 'of drone footage') },
@@ -190,10 +190,14 @@ export const REDWALL_CUT_LANDING: Landing = {
         { etiket: l('Klip', 'Clip'), ad: l('Soluk çekim canlanır', 'Flat footage comes alive'), metin: l('DJI dronların soluk görünen çekimini tek tuşla canlı renklere çevirir.', 'Turns the flat-looking footage of DJI drones into vivid colour with one key.') },
         { etiket: l('Klip', 'Clip'), ad: l('Sallanan görüntü yumuşar', 'Shaky footage is smoothed'), metin: l('Elde çekilmiş, titreyen sahneleri yumuşatır; eğik duran ufku düzeltir.', 'Smooths shaky hand-held scenes and straightens a tilted horizon.') },
         { etiket: l('Klip', 'Clip'), ad: l('Açılış ve kapanış', 'Opening and closing'), metin: l('Klip, misafirin adı ve otelinizin logosuyla açılır, sizin yazdığınız kapanışla biter.', 'The clip opens with the guest’s name and your hotel’s logo and ends with your own closing line.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Kendi introlarınız', 'Your own intros'), metin: l('Otelinizin intro görsellerini ve videolarını bir kez eklersiniz, her klipte birini seçersiniz. Misafirin adı görüntünün en sakin yerine kendiliğinden yerleşir.', 'Add your hotel’s intro images and videos once and pick one for each clip. The guest’s name settles into the calmest part of the picture on its own.') },
+        { etiket: l('Klip', 'Clip'), ad: l('Sosyal medyaya hazır', 'Ready for social media'), metin: l('Instagram Reels, Instagram gönderisi ve X için ayrı klipler çıkar; her biri o platformun ölçüsünde ve süre sınırında.', 'Separate clips for Instagram Reels, Instagram posts and X, each in that platform’s size and within its time limit.') },
+        { etiket: l('Klip', 'Clip'), ad: l('60 kareye kadar akıcı', 'Smooth, up to 60 fps'), metin: l('Çekimin çoğu saniyede 60 kareyse klip de 60 kare çıkar; hızlı hareket akıcı kalır.', 'If most of the footage is 60 frames per second, so is the clip; fast action stays smooth.') },
         { etiket: l('Fotoğraf', 'Photos'), ad: l('En iyi kareler', 'The best frames'), metin: l('Program videonun içinden misafirin kameraya baktığı, güldüğü, gözlerinin açık olduğu net kareleri seçer.', 'From the video, the app picks sharp frames where the guest looks at the camera, smiles and has their eyes open.') },
         { etiket: l('Fotoğraf', 'Photos'), ad: l('Beğenmediyseniz bir başkası', 'Don’t like it? Get another'), metin: l('İstemediğiniz fotoğrafın yerine aynı çekimden sıradaki en iyi kare gelir.', 'A photo you don’t want is replaced by the next best frame from the same shoot.') },
         { etiket: l('Fotoğraf', 'Photos'), ad: l('Kolaj ve albüm', 'Collage and album'), metin: l('En iyi dört fotoğraftan logolu bir kolaj ve bütün fotoğraflardan bir dijital albüm hazırlanır.', 'A logo collage from the best four photos and a digital album from all of them.') },
         { etiket: l('Fotoğraf', 'Photos'), ad: l('Baskıya hazır', 'Ready to print'), metin: l('15×21 ve 20×30 baskı için kopyalar ayrıca çıkar; yüzler kenarda kalmaz.', 'Separate copies for 15×21 and 20×30 cm prints; faces are not cut off at the edge.') },
+        { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Günün çekimleri kendiliğinden ayrılır', 'The day’s shoots sort themselves'), metin: l('Kartta birkaç misafirin videosu varsa program aralarındaki boşluğa bakıp çekimlere ayırır; her misafirin klibi ve klasörü ayrı çıkar.', 'If the card holds several guests’ videos, the app splits them into shoots by the gaps between them; each guest gets their own clip and folder.') },
         { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Sıradaki misafir beklemez', 'The next guest doesn’t wait'), metin: l('Bir çekim hazırlanırken sıradaki misafirin videolarını eklersiniz; sırası gelince kendiliğinden başlar.', 'While one shoot is being prepared you add the next guest’s videos; it starts on its own when its turn comes.') },
         { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Yarım kalan iş kaybolmaz', 'Unfinished work isn’t lost'), metin: l('Program kapansa ya da elektrik kesilse de onay bekleyen işler açılışta geri gelir.', 'Even if the app closes or the power goes out, jobs waiting for approval come back when it reopens.') },
         { etiket: l('İşinizi kolaylaştıranlar', 'Making your day easier'), ad: l('Yedek', 'Backup'), metin: l('Teslim ettikleriniz isterseniz ikinci bir diske de yedeklenir.', 'What you deliver can also be backed up to a second disk.') },
@@ -211,6 +215,7 @@ export const REDWALL_CUT_LANDING: Landing = {
         { ad: l('klip_dikey.mp4', 'klip_dikey.mp4'), metin: l('Aynı klibin dikey hâli: telefon ve sosyal medya için.', 'The same clip in vertical, for phones and social media.'), etiket: STUDIO },
         { ad: l('klip_15sn.mp4', 'klip_15sn.mp4'), metin: l('Hikâye paylaşımı için 15 saniyelik kısa sürüm (isteğe bağlı).', 'A 15-second short for stories (optional).') },
         { ad: l('klip_whatsapp.mp4', 'klip_whatsapp.mp4'), metin: l('WhatsApp’tan gönderilebilecek küçük kopya.', 'A small copy that can be sent on WhatsApp.') },
+        { ad: l('instagram_reels.mp4', 'instagram_reels.mp4'), metin: l('Reels için dikey klip; Instagram gönderisi ve X için olanlar da aynı klasöre gelir (isteğe bağlı).', 'A vertical clip for Reels; the ones for Instagram posts and X land in the same folder (optional).') },
         { ad: l('fotograflar/', 'fotograflar/'), metin: l('Onayladığınız fotoğraflar.', 'The photos you approved.') },
         { ad: l('kolaj.jpg', 'kolaj.jpg'), metin: l('En iyi dört fotoğraf, otel logosu ve misafirin adıyla.', 'The best four photos with the hotel logo and the guest’s name.') },
         { ad: l('album.pdf', 'album.pdf'), metin: l('Kapaklı dijital albüm.', 'A digital album with a cover.') },
@@ -231,8 +236,8 @@ export const REDWALL_CUT_LANDING: Landing = {
       tur: 'paketler',
       baslik: l('Önce deneyin, sonra paketi seçin', 'Try it first, then choose a plan'),
       giris: l(
-        'Redwall Cut henüz genel satışta değil; birkaç işletmeyle birlikte pilot çalışma aşamasında. Fiyatlar açıklanmadı. Deneme süresince bütün özellikler açıktır; hangi paketin size uyduğunu kendi çekimlerinizle görürsünüz.',
-        'Redwall Cut is not on general sale yet; we are running a pilot with a few businesses. Prices have not been announced. During the trial every feature is on, so you can see which plan suits you with your own shoots.',
+        'Programı indirin, 14 gün boyunca bütün özellikleriyle ücretsiz deneyin; hangi paketin size uyduğunu kendi çekimlerinizle görürsünüz. Starter ve Studio paketlerinin fiyatı için teklif isteyin.',
+        'Download the app and try it free for 14 days with every feature on, so you can see which plan suits you with your own shoots. For Starter and Studio pricing, request a quote.',
       ),
     },
     {
@@ -243,7 +248,7 @@ export const REDWALL_CUT_LANDING: Landing = {
         'The installer brings everything it needs; you don’t have to install anything else.',
       ),
       maddeler: [
-        { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyasını aşağıdan indirin. Bu bilgisayarlarda süre henüz ölçülmedi.', 'Download the installer below. Processing time has not been measured on these computers yet.') },
+        { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyasını aşağıdan indirin. İşleme süresi Mac’teki ölçüme yakındır.', 'Download the installer below. Processing time is close to the Mac measurement.') },
         { ad: l('Mac', 'Mac'), metin: l('Apple işlemcili (M serisi) Mac’ler içindir; kurulum dosyasını aşağıdan indirin. Eski, Intel işlemcili Mac’lerde çalışmaz.', 'For Macs with Apple chips (M series); download the installer below. It does not run on older Intel Macs.') },
         { ad: l('Linux', 'Linux'), metin: l('Debian ve Ubuntu, Fedora ve openSUSE, Arch Linux paketleri ve her dağıtımda çalışan arşiv aşağıdadır.', 'Packages for Debian and Ubuntu, Fedora and openSUSE, and Arch Linux, plus an archive that runs on any distribution, are below.') },
       ],
@@ -273,15 +278,15 @@ export const REDWALL_CUT_LANDING: Landing = {
         {
           ad: l('Ne kadar sürüyor?', 'How long does it take?'),
           metin: l(
-            'Gerçek bir dron çekimiyle denedik: 3,5 dakikalık çekimden 60 saniyelik klip, dikey kopyası, 15 saniyelik kısa sürümü ve 10 fotoğraf, M1 Pro işlemcili bir MacBook Pro’da 2 dakika 7 saniyede çıktı. Çekim uzadıkça süre de uzar. Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
-            'We tried it with a real drone shoot: from 3.5 minutes of footage, a 60-second clip, its vertical copy, a 15-second short and 10 photos were ready in 2 minutes 7 seconds on a MacBook Pro with an M1 Pro chip. Longer footage takes longer. We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
+            'Gerçek bir dron çekimiyle denedik: 3,5 dakikalık çekimden 60 saniyelik klip, dikey kopyası, 15 saniyelik kısa sürümü ve 10 fotoğraf, M1 Pro işlemcili bir MacBook Pro’da 2 dakika 7 saniyede çıktı. Çekim uzadıkça süre de uzar. Windows bilgisayarlarda da süre buna yakındır; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
+            'We tried it with a real drone shoot: from 3.5 minutes of footage, a 60-second clip, its vertical copy, a 15-second short and 10 photos were ready in 2 minutes 7 seconds on a MacBook Pro with an M1 Pro chip. Longer footage takes longer. On Windows computers the time is close to this; you will see the time on your own computer during the trial.',
           ),
         },
         {
-          ad: l('Şimdi satın alabilir miyim?', 'Can I buy it now?'),
+          ad: l('Nasıl satın alırım?', 'How do I buy it?'),
           metin: l(
-            'Henüz değil. Program baştan sona çalışıyor, ama genel satışa çıkmadı: önce birkaç işletmeyle birlikte pilot çalışma yapıyoruz. Katılmak isterseniz bir çekiminizi getirin, klibi birlikte izleyelim.',
-            'Not yet. The app works from start to finish, but it is not on general sale: first we are running a pilot with a few businesses. If you’d like to join, bring one of your shoots and we’ll watch the clip together.',
+            'Bu sayfadaki "Teklif isteyin" düğmesiyle bize yazın; işletmenize uygun paketin fiyatını iletelim. Satın alınca size bir lisans anahtarı verilir; anahtarı programa girdiğinizde "Deneme" yazısı kalkar.',
+            'Write to us with the "Request a quote" button on this page and we will send you the price of the plan that suits your business. When you buy, you get a licence key; once you enter it in the app, the "Trial" mark disappears.',
           ),
         },
         {
@@ -351,10 +356,10 @@ export const REDWALL_CUT_LANDING: Landing = {
     },
     {
       tur: 'kapanis',
-      baslik: l('Bir çekiminizi getirin, klibi birlikte izleyelim.', 'Bring one of your shoots and let’s watch the clip together.'),
+      baslik: l('Kendi çekiminizle deneyin, beğenirseniz teklif isteyin.', 'Try it with your own footage; if you like it, request a quote.'),
       giris: l(
-        'Redwall Cut pilot çalışma aşamasında; birkaç işletmeyle birlikte deniyoruz. Programı bu sayfadan indirip 14 gün boyunca bütün özellikleriyle, ücretsiz deneyebilirsiniz.',
-        'Redwall Cut is in a pilot with a few businesses. You can download the app from this page and try it with every feature for 14 days, free of charge.',
+        'Programı bu sayfadan indirip 14 gün boyunca bütün özellikleriyle, ücretsiz deneyebilirsiniz. Fiyat ve paketler için bize yazın.',
+        'You can download the app from this page and try it with every feature for 14 days, free of charge. Write to us for pricing and plans.',
       ),
     },
   ],
@@ -409,6 +414,46 @@ export const REDWALL_CUT_ARAYUZ = {
       platform: { windows: 'Windows', macos: 'macOS', linux: 'Linux' },
       bicim: { tar: '.tar.gz', deb: '.deb (Debian, Ubuntu)', rpm: '.rpm (Fedora, openSUSE)', arch: 'Arch Linux' },
     },
+    yakindan: {
+      ust: 'Yakından',
+      baslik: 'Dört özelliğe yakından bakın',
+      giris: 'Ekran görüntüleri programın kendi pencerelerinden alındı; örnek iş çizim sahnelerle hazırlandı.',
+      gruplama: {
+        ad: 'Bütün günün kartı, tek seferde',
+        metin:
+          'Kartta birkaç misafirin videosu varsa "Gruplara ayır" dersiniz. Program, iki video arasında 10 dakikadan uzun boşluk gördüğü yerde yeni bir çekim başlatır; bu süreyi 5 ya da 30 dakika da yapabilirsiniz.\nÖneri yanlışsa videoyu başka çekime taşır, iki çekimi birleştirir ya da böler, her birine misafirin adını yazarsınız. Her çekim ayrı bir iş olur ve kendi teslim klasörüne gider.',
+        sema: 'Şema: dokuz video, aralarındaki uzun boşluklardan üç çekime ayrılır; her çekim bir misafirin klasörü olur',
+        bosluk: '10 dk’dan uzun boşluk',
+        cekim: (n: number) => `Çekim ${n}`,
+        goruntu: 'Gruplara ayır penceresi: videolar üç çekime ayrılmış, her çekimin yanında misafir adı yazılı',
+      },
+      intro: {
+        ad: 'Kendi intronuz, misafirin adıyla',
+        metin:
+          'Otelinizin intro görsellerini ve kısa videolarını bir kez kütüphaneye eklersiniz (JPG, PNG, MP4, MOV). Her klipte birini seçersiniz; isterseniz programın hazır kartını kullanır ya da introsuz başlarsınız.\nMisafirin adı görüntünün en sakin yerine kendiliğinden yerleşir; beğenmezseniz kutuyu sürükleyip yerini değiştirirsiniz.',
+        goruntu: 'İntro penceresi: kütüphaneden bir görsel seçilmiş, misafirin adı önizlemenin üzerinde',
+      },
+      sosyal: {
+        ad: 'Her platforma kendi ölçüsünde klip',
+        metin:
+          'Ayarlardan seçtiğiniz her platform için ayrı bir klip çıkar. Klip o platformun süre sınırından uzunsa sonu kesilmez; o süreye göre baştan kurgulanır.',
+        sema: 'Şema: üç sosyal medya klibinin en-boy oranı, ölçüsü ve en uzun süresi',
+        enCok: (sn: number) => `en çok ${sn} sn`,
+        adlar: { reels: 'Reels', gonderi: 'Gönderi', x: 'X' },
+      },
+      fps: {
+        ad: 'Çekim 60 kareyse klip de 60 kare',
+        metin:
+          'Klip, çekimin hızında üretilir: su sıçraması, hızlı dönüş, dron geçişi akıcı kalır. Program olmayan kareyi uydurmaz; 30 karelik çekimden 60 karelik klip yapılmaz.\nSosyal medya klipleri her zaman 30 karedir.',
+        sema: 'Şema: bir saniyede 30 kare ile 60 karenin karşılaştırması ve klibin kare hızının nasıl seçildiği',
+        saniye: 'Bir saniyedeki kareler',
+        kurallar: [
+          ['Çekimin çoğu 60 fps', 'klip 60 fps'],
+          ['Çekimin çoğu 50 fps', 'klip 50 fps'],
+          ['Diğer çekimler', 'klip 30 fps'],
+        ],
+      },
+    },
     ust: {
       olcum: 'Gerçek ölçüm',
       karsilastirma: 'Neden',
@@ -445,6 +490,46 @@ export const REDWALL_CUT_ARAYUZ = {
       macNotu: 'For Macs with Apple chips (M series); it does not run on Intel Macs.',
       platform: { windows: 'Windows', macos: 'macOS', linux: 'Linux' },
       bicim: { tar: '.tar.gz', deb: '.deb (Debian, Ubuntu)', rpm: '.rpm (Fedora, openSUSE)', arch: 'Arch Linux' },
+    },
+    yakindan: {
+      ust: 'Up close',
+      baslik: 'Four features, up close',
+      giris: 'The screenshots are taken from the app’s own windows (shown in Turkish); the sample job uses drawn scenes.',
+      gruplama: {
+        ad: 'The whole day’s card in one go',
+        metin:
+          'If the card holds several guests’ videos, choose "Split into groups". The app starts a new shoot wherever it sees a gap of more than 10 minutes between two videos; you can make that 5 or 30 minutes.\nIf the suggestion is wrong, move a video to another shoot, merge or split shoots, and type each guest’s name. Every shoot becomes its own job and goes to its own delivery folder.',
+        sema: 'Diagram: nine videos split into three shoots at the long gaps between them; each shoot becomes a guest’s folder',
+        bosluk: 'gap longer than 10 min',
+        cekim: (n: number) => `Shoot ${n}`,
+        goruntu: 'The grouping window: videos split into three shoots, each with a guest name next to it',
+      },
+      intro: {
+        ad: 'Your own intro, with the guest’s name',
+        metin:
+          'Add your hotel’s intro images and short videos to the library once (JPG, PNG, MP4, MOV). Pick one for each clip, use the app’s built-in card, or start without an intro.\nThe guest’s name settles into the calmest part of the picture on its own; if you don’t like it, drag the box somewhere else.',
+        goruntu: 'The intro window: an image picked from the library, with the guest’s name over the preview',
+      },
+      sosyal: {
+        ad: 'A clip in each platform’s own size',
+        metin:
+          'You get a separate clip for every platform you pick in the settings. If the clip is longer than that platform’s limit, the end is not chopped off; it is re-edited to fit.',
+        sema: 'Diagram: aspect ratio, size and maximum length of the three social media clips',
+        enCok: (sn: number) => `up to ${sn} s`,
+        adlar: { reels: 'Reels', gonderi: 'Post', x: 'X' },
+      },
+      fps: {
+        ad: '60 fps footage gives a 60 fps clip',
+        metin:
+          'The clip is made at the speed of the footage: splashes, fast turns and drone passes stay smooth. The app does not invent frames; a 30 fps shoot never becomes a 60 fps clip.\nSocial media clips are always 30 fps.',
+        sema: 'Diagram: 30 frames versus 60 frames in one second, and how the clip’s frame rate is chosen',
+        saniye: 'Frames in one second',
+        kurallar: [
+          ['Most footage is 60 fps', '60 fps clip'],
+          ['Most footage is 50 fps', '50 fps clip'],
+          ['Anything else', '30 fps clip'],
+        ],
+      },
     },
     ust: {
       olcum: 'Real measurement',

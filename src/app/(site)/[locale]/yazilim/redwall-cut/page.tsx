@@ -30,6 +30,7 @@ import {
 } from '@/data/redwall-cut';
 import { EkranKaydi } from './EkranKaydi';
 import { Indirme } from './Indirme';
+import { Yakindan } from './Yakindan';
 import { enYeniSurum, indirmeler, type Indirmeler } from '@/lib/redwallCutIndirme';
 
 // Ürün kaydı CMS'ten okunur (yayında değilse 404) → Payload headers() okur, statik üretilemez.
@@ -294,6 +295,7 @@ function BolumIcerigi({
               </div>
             ))}
           </div>
+          <Yakindan m={a.yakindan} />
         </>
       );
 
@@ -453,6 +455,10 @@ function BolumIcerigi({
               ))}
             </div>
           )}
+          {/* Fiyat sayfada yazmaz; teklif formuna götürür. */}
+          <div className="mt-8">
+            <Button href={DEMO}>{landing.cta || a.iletisim}</Button>
+          </div>
         </>
       );
     }

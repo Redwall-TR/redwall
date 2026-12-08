@@ -400,7 +400,7 @@ export interface Product {
    */
   landing?: {
     /**
-     * Logonun yanındaki kısa not. Örn: Ön sürüm. Pilot aşamasına hazırlanıyor.
+     * Logonun yanındaki kısa not. Örn: 14 gün ücretsiz deneme.
      */
     durum?: string | null;
     baslik?: string | null;
