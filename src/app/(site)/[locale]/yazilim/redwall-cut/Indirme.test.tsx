@@ -19,6 +19,11 @@ afterEach(() => {
 });
 
 describe('Indirme', () => {
+  // Sayfa (sunucu) bu yazıları istemci bileşenine geçirir; içinde fonksiyon olursa Next sayfayı 500 ile düşürür.
+  it.each(['tr', 'en'] as const)('yazıları sunucudan istemciye geçebilir: fonksiyon taşımaz (%s)', (dil) => {
+    expect(() => structuredClone(REDWALL_CUT_ARAYUZ[dil].indirme)).not.toThrow();
+  });
+
   it('ziyaretçinin platformunu öne çıkarır, diğerlerini altında listeler', () => {
     tarayici('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
     render(<Indirme liste={liste} m={m} />);

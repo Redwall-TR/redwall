@@ -407,7 +407,7 @@ export const REDWALL_CUT_ARAYUZ = {
     surum: (s: string) => `Güncel kararlı sürüm: ${s}`,
     indirme: {
       baslik: 'Kurulum dosyasını indirin',
-      indir: (platform: string, surum: string) => `${platform} için indir · ${surum}`,
+      indir: '{platform} için indir · {surum}',
       digerleri: 'Diğer platformlar',
       hepsi: 'Bilgisayarınıza uygun olanı seçin',
       macNotu: 'Apple işlemcili (M serisi) Mac’ler içindir; Intel işlemcili Mac’lerde çalışmaz.',
@@ -484,7 +484,7 @@ export const REDWALL_CUT_ARAYUZ = {
     surum: (s: string) => `Latest stable version: ${s}`,
     indirme: {
       baslik: 'Download the installer',
-      indir: (platform: string, surum: string) => `Download for ${platform} · ${surum}`,
+      indir: 'Download for {platform} · {surum}',
       digerleri: 'Other platforms',
       hepsi: 'Pick the one for your computer',
       macNotu: 'For Macs with Apple chips (M series); it does not run on Intel Macs.',
