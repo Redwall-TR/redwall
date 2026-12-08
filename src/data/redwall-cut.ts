@@ -101,8 +101,8 @@ export const REDWALL_CUT_LANDING: Landing = {
       tur: 'olcum',
       baslik: l('Gerçek bir çekimle denedik', 'We tried it with a real shoot'),
       giris: l(
-        '3,5 dakikalık bir dron çekimi, bir Mac dizüstünde 2 dakika 7 saniyede teslime hazır oldu. Çekim uzadıkça süre de uzar.',
-        'A 3.5-minute drone shoot was ready to hand over in 2 minutes 7 seconds on a Mac laptop. Longer footage takes longer.',
+        '3,5 dakikalık bir dron çekimi, M1 Pro işlemcili bir MacBook Pro’da 2 dakika 7 saniyede teslime hazır oldu. Çekim uzadıkça süre de uzar.',
+        'A 3.5-minute drone shoot was ready to hand over in 2 minutes 7 seconds on a MacBook Pro with an M1 Pro chip. Longer footage takes longer.',
       ),
       not: l(
         'Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
@@ -110,7 +110,7 @@ export const REDWALL_CUT_LANDING: Landing = {
       ),
       maddeler: [
         { ad: l('3,5 dk', '3.5 min'), metin: l('dron çekimi', 'of drone footage') },
-        { ad: l('2 dk 7 sn', '2 min 7 s'), metin: l('Mac dizüstünde teslime hazır', 'until ready, on a Mac laptop') },
+        { ad: l('2 dk 7 sn', '2 min 7 s'), metin: l('MacBook Pro’da (M1 Pro) teslime hazır', 'until ready, on a MacBook Pro (M1 Pro)') },
         { ad: l('60 sn', '60 s'), metin: l('klip, dikey kopyası ve 15 saniyelik kısa sürümü', 'clip, plus its vertical copy and a 15-second short') },
         { ad: l('10', '10'), metin: l('fotoğraf', 'photos') },
       ],
@@ -243,9 +243,9 @@ export const REDWALL_CUT_LANDING: Landing = {
         'The installer brings everything it needs; you don’t have to install anything else.',
       ),
       maddeler: [
-        { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyası hazır. Bu bilgisayarlarda süre henüz ölçülmedi.', 'Installer ready. Processing time has not been measured on these computers yet.') },
-        { ad: l('Mac', 'Mac'), metin: l('Apple işlemcili (M serisi) Mac’ler için kurulum dosyası hazır. Eski, Intel işlemcili Mac’lerde çalışmaz.', 'Installer ready for Macs with Apple chips (M series). It does not run on older Intel Macs.') },
-        { ad: l('Linux', 'Linux'), metin: l('Kurulum dosyaları hazır.', 'Installers ready.') },
+        { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyasını aşağıdan indirin. Bu bilgisayarlarda süre henüz ölçülmedi.', 'Download the installer below. Processing time has not been measured on these computers yet.') },
+        { ad: l('Mac', 'Mac'), metin: l('Apple işlemcili (M serisi) Mac’ler içindir; kurulum dosyasını aşağıdan indirin. Eski, Intel işlemcili Mac’lerde çalışmaz.', 'For Macs with Apple chips (M series); download the installer below. It does not run on older Intel Macs.') },
+        { ad: l('Linux', 'Linux'), metin: l('Debian ve Ubuntu, Fedora ve openSUSE, Arch Linux paketleri ve her dağıtımda çalışan arşiv aşağıdadır.', 'Packages for Debian and Ubuntu, Fedora and openSUSE, and Arch Linux, plus an archive that runs on any distribution, are below.') },
       ],
     },
     {
@@ -273,8 +273,8 @@ export const REDWALL_CUT_LANDING: Landing = {
         {
           ad: l('Ne kadar sürüyor?', 'How long does it take?'),
           metin: l(
-            'Gerçek bir dron çekimiyle denedik: 3,5 dakikalık çekimden 60 saniyelik klip, dikey kopyası, 15 saniyelik kısa sürümü ve 10 fotoğraf, bir Mac dizüstünde 2 dakika 7 saniyede çıktı. Çekim uzadıkça süre de uzar. Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
-            'We tried it with a real drone shoot: from 3.5 minutes of footage, a 60-second clip, its vertical copy, a 15-second short and 10 photos were ready in 2 minutes 7 seconds on a Mac laptop. Longer footage takes longer. We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
+            'Gerçek bir dron çekimiyle denedik: 3,5 dakikalık çekimden 60 saniyelik klip, dikey kopyası, 15 saniyelik kısa sürümü ve 10 fotoğraf, M1 Pro işlemcili bir MacBook Pro’da 2 dakika 7 saniyede çıktı. Çekim uzadıkça süre de uzar. Windows bilgisayarlarda süreyi henüz ölçmedik; kendi bilgisayarınızdaki süreyi deneme sırasında görürsünüz.',
+            'We tried it with a real drone shoot: from 3.5 minutes of footage, a 60-second clip, its vertical copy, a 15-second short and 10 photos were ready in 2 minutes 7 seconds on a MacBook Pro with an M1 Pro chip. Longer footage takes longer. We have not measured the time on Windows computers yet; you will see the time on your own computer during the trial.',
           ),
         },
         {
@@ -282,6 +282,13 @@ export const REDWALL_CUT_LANDING: Landing = {
           metin: l(
             'Henüz değil. Program baştan sona çalışıyor, ama genel satışa çıkmadı: önce birkaç işletmeyle birlikte pilot çalışma yapıyoruz. Katılmak isterseniz bir çekiminizi getirin, klibi birlikte izleyelim.',
             'Not yet. The app works from start to finish, but it is not on general sale: first we are running a pilot with a few businesses. If you’d like to join, bring one of your shoots and we’ll watch the clip together.',
+          ),
+        },
+        {
+          ad: l('Nasıl denerim?', 'How do I try it?'),
+          metin: l(
+            'Kurulum dosyasını bu sayfadaki "Platformlar" bölümünden indirin. Program 14 gün boyunca bütün özellikleriyle açılır; bu sürede klip ve fotoğrafların üzerinde "Deneme" yazısı olur.',
+            'Download the installer from the "Platforms" section on this page. The app runs with every feature for 14 days; during that time the clip and photos carry a "Trial" mark.',
           ),
         },
         {
@@ -346,8 +353,8 @@ export const REDWALL_CUT_LANDING: Landing = {
       tur: 'kapanis',
       baslik: l('Bir çekiminizi getirin, klibi birlikte izleyelim.', 'Bring one of your shoots and let’s watch the clip together.'),
       giris: l(
-        'Redwall Cut pilot çalışma aşamasında; birkaç işletmeyle birlikte deniyoruz. Katılırsanız programı 14 gün boyunca bütün özellikleriyle, ücretsiz kullanırsınız.',
-        'Redwall Cut is in a pilot with a few businesses. If you join, you use the app with every feature for 14 days, free of charge.',
+        'Redwall Cut pilot çalışma aşamasında; birkaç işletmeyle birlikte deniyoruz. Programı bu sayfadan indirip 14 gün boyunca bütün özellikleriyle, ücretsiz deneyebilirsiniz.',
+        'Redwall Cut is in a pilot with a few businesses. You can download the app from this page and try it with every feature for 14 days, free of charge.',
       ),
     },
   ],
