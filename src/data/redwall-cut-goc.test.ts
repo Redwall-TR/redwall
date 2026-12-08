@@ -1,10 +1,11 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../payload/redwallCutUrunu', () => ({ landingYaz: vi.fn() }));
+vi.mock('@/payload/redwallCutUrunu', () => ({ landingYaz: vi.fn() }));
 
-import { REDWALL_CUT_LANDING, yerellestir, type Landing } from '../data/redwall-cut';
-import { karar } from './20261208_120000_redwall_cut_landing_v3';
-import { REDWALL_CUT_LANDING_V2 } from './veri/redwall-cut-v2';
+import { REDWALL_CUT_LANDING, yerellestir, type Landing } from './redwall-cut';
+import { karar } from '@/migrations/20261208_120000_redwall_cut_landing_v3';
+import { REDWALL_CUT_LANDING_V2 } from '@/migrations/veri/redwall-cut-v2';
 
 const iki = (landing: Landing) => ({
   tr: yerellestir(landing, 'tr') as Landing<string>,
@@ -44,5 +45,10 @@ describe('Redwall Cut tanıtım içeriği v3', () => {
     for (const yazi of ['Nasıl satın alırım?', 'Kendi introlarınız', 'Sosyal medyaya hazır', '60 kareye kadar akıcı', 'Günün çekimleri kendiliğinden ayrılır', 'instagram_reels.mp4']) {
       expect(metin).toContain(yazi);
     }
+  });
+
+  // `payload migrate` src/migrations içindeki her dosyayı göç diye yükler; oradaki bir test dosyası yayını düşürür.
+  it('göç klasöründe test dosyası yoktur', () => {
+    expect(readdirSync('src/migrations').filter((ad) => /\.test\./.test(ad))).toEqual([]);
   });
 });
