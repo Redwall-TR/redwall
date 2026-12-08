@@ -239,8 +239,8 @@ export const REDWALL_CUT_LANDING: Landing = {
       tur: 'platformlar',
       baslik: l('Stüdyodaki bilgisayarda çalışır', 'Runs on the computer in your studio'),
       not: l(
-        'Kurulum dosyası gereken her şeyi içinde getirir; ayrıca bir şey kurmanız gerekmez. Kurulum dosyası talebinizle birlikte iletilir.',
-        'The installer brings everything it needs; you don’t have to install anything else. The installer is sent to you with your request.',
+        'Kurulum dosyası gereken her şeyi içinde getirir; ayrıca bir şey kurmanız gerekmez.',
+        'The installer brings everything it needs; you don’t have to install anything else.',
       ),
       maddeler: [
         { ad: l('Windows', 'Windows'), metin: l('Kurulum dosyası hazır. Bu bilgisayarlarda süre henüz ölçülmedi.', 'Installer ready. Processing time has not been measured on these computers yet.') },
@@ -393,6 +393,15 @@ export const REDWALL_CUT_ARAYUZ = {
     yok: 'Yok',
     paket: { deneme: 'Deneme', denemeAlt: '14 gün, ücretsiz' },
     surum: (s: string) => `Güncel kararlı sürüm: ${s}`,
+    indirme: {
+      baslik: 'Kurulum dosyasını indirin',
+      indir: (platform: string, surum: string) => `${platform} için indir · ${surum}`,
+      digerleri: 'Diğer platformlar',
+      hepsi: 'Bilgisayarınıza uygun olanı seçin',
+      macNotu: 'Apple işlemcili (M serisi) Mac’ler içindir; Intel işlemcili Mac’lerde çalışmaz.',
+      platform: { windows: 'Windows', macos: 'macOS', linux: 'Linux' },
+      bicim: { tar: '.tar.gz', deb: '.deb (Debian, Ubuntu)', rpm: '.rpm (Fedora, openSUSE)', arch: 'Arch Linux' },
+    },
     ust: {
       olcum: 'Gerçek ölçüm',
       karsilastirma: 'Neden',
@@ -421,6 +430,15 @@ export const REDWALL_CUT_ARAYUZ = {
     yok: 'Not included',
     paket: { deneme: 'Trial', denemeAlt: '14 days, free' },
     surum: (s: string) => `Latest stable version: ${s}`,
+    indirme: {
+      baslik: 'Download the installer',
+      indir: (platform: string, surum: string) => `Download for ${platform} · ${surum}`,
+      digerleri: 'Other platforms',
+      hepsi: 'Pick the one for your computer',
+      macNotu: 'For Macs with Apple chips (M series); it does not run on Intel Macs.',
+      platform: { windows: 'Windows', macos: 'macOS', linux: 'Linux' },
+      bicim: { tar: '.tar.gz', deb: '.deb (Debian, Ubuntu)', rpm: '.rpm (Fedora, openSUSE)', arch: 'Arch Linux' },
+    },
     ust: {
       olcum: 'Real measurement',
       karsilastirma: 'Why',

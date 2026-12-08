@@ -29,6 +29,8 @@ import {
   type RedwallCutArayuz,
 } from '@/data/redwall-cut';
 import { EkranKaydi } from './EkranKaydi';
+import { Indirme } from './Indirme';
+import { enYeniSurum, indirmeler, type Indirmeler } from '@/lib/redwallCutIndirme';
 
 // Ürün kaydı CMS'ten okunur (yayında değilse 404) → Payload headers() okur, statik üretilemez.
 export const dynamic = 'force-dynamic';
@@ -166,12 +168,14 @@ function BolumIcerigi({
   b,
   landing,
   surum,
+  indirme,
   a,
   locale,
 }: {
   b: Bolum;
   landing: Landing<string>;
   surum: string | null;
+  indirme: Indirmeler | null;
   a: RedwallCutArayuz;
   locale: Locale;
 }) {
@@ -345,12 +349,14 @@ function BolumIcerigi({
               />
             ))}
           </div>
-          {(b.not || (b.tur === 'platformlar' && surum)) && (
+          {(b.not || (b.tur === 'platformlar' && surum && !indirme)) && (
             <div className="mt-8 max-w-3xl space-y-2 text-sm leading-relaxed text-muted">
               {b.not && <p>{b.not}</p>}
-              {b.tur === 'platformlar' && surum && <p className="font-semibold text-foreground">{a.surum(surum)}</p>}
+              {/* İndirme kutusu her platformun sürümünü kendisi gösterir; yalnızca o yokken tek satır sürüm yazılır. */}
+              {b.tur === 'platformlar' && surum && !indirme && <p className="font-semibold text-foreground">{a.surum(surum)}</p>}
             </div>
           )}
+          {b.tur === 'platformlar' && indirme && <Indirme liste={indirme} m={a.indirme} />}
         </>
       );
 
@@ -487,7 +493,9 @@ export default async function RedwallCutPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
 
   // Öteki ürünlerle aynı kural: CMS'te yayında değilse liste, sitemap ve detay birlikte kapanır.
-  const [urun, surum] = await Promise.all([urunuOku(locale), kararliSurum()]);
+  const [urun, ortakSurum, indirme] = await Promise.all([urunuOku(locale), kararliSurum(), indirmeler()]);
+  // Sürümler platform başınadır: indirme listesi varsa güncel sürüm oradan okunur.
+  const surum = indirme ? enYeniSurum(indirme) : ortakSurum;
   if (!urun) notFound();
 
   const { ad, landing } = urun;
@@ -551,7 +559,7 @@ export default async function RedwallCutPage({ params }: { params: Promise<{ loc
 
       {icerik.map((b, i) => (
         <Section key={i} id={CAPA[b.tur]} tone={i % 2 === 1 ? 'muted' : 'default'} className="scroll-mt-16">
-          <BolumIcerigi b={b} landing={landing} surum={surum} a={a} locale={locale} />
+          <BolumIcerigi b={b} landing={landing} surum={surum} indirme={indirme} a={a} locale={locale} />
         </Section>
       ))}
 
