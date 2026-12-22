@@ -25,7 +25,7 @@ export function websiteJsonLd(o: { name: string; url: string }): Record<string, 
  * NOT — Bu veri sayfada GÖRÜNMEZ; yalnızca arama motorları / AI ajanları okur.
  * Yerel-alaka sinyali (şehir + hizmet türü) buradan verilir, görünür metne
  * "Sakarya" yazmaya gerek kalmadan. Değerler CMS SiteSettings'ten override
- * edilebilir; verilmezse aşağıdaki gerçek Adapazarı/Sakarya varsayılanları kullanılır.
+ * edilebilir; verilmezse aşağıdaki gerçek Serdivan/Sakarya varsayılanları kullanılır.
  */
 export function localBusinessJsonLd(o: {
   name: string;
@@ -65,18 +65,18 @@ export function localBusinessJsonLd(o: {
 
   out.address = {
     '@type': 'PostalAddress',
-    streetAddress: o.streetAddress ?? 'Kurtuluş Mah. Bahçıvan Sok. Sağlık İşhanı No: 2 Kat: 1',
-    addressLocality: o.addressLocality ?? 'Adapazarı',
+    streetAddress: o.streetAddress ?? 'Kemalpaşa Mah. Kenan Sofuoğlu Cad. Firstgate İş Merkezi No: 6 İç Kapı No: 103',
+    addressLocality: o.addressLocality ?? 'Serdivan',
     addressRegion: o.addressRegion ?? 'Sakarya',
-    postalCode: o.postalCode ?? '54100',
+    postalCode: o.postalCode ?? '54050',
     addressCountry: o.countryCode ?? 'TR',
   };
 
-  // Adapazarı/Sakarya merkez yaklaşık koordinatı — kesin konum için güncelleyin.
+  // Firstgate İş Merkezi, Serdivan/Sakarya koordinatı.
   out.geo = {
     '@type': 'GeoCoordinates',
-    latitude: o.latitude ?? 40.7808,
-    longitude: o.longitude ?? 30.4033,
+    latitude: o.latitude ?? 40.7583,
+    longitude: o.longitude ?? 30.3638,
   };
 
   const areas = o.areaServed ?? ['Sakarya', 'Kocaeli', 'Bursa', 'İstanbul', 'Türkiye'];

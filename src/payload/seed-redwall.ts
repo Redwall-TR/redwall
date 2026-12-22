@@ -89,7 +89,7 @@ function lex(blocks: Block[]) {
 // ── Shared ──────────────────────────────────────────────────────────────────
 
 const EMAIL = 'info@redwall.tr'
-const TELEFON = '[DOLDURULACAK: destek telefonu]'
+const TELEFON = '+90 547 610 54 61'
 
 const INFO_NOTE_TR =
   'Bu sayfa bilgilendirme amaçlıdır. İçerik, ürün ve hizmetlerimizin genel çalışma prensiplerini açıklar; sözleşmesel taahhüt veya uygunluk garantisi niteliği taşımaz.'

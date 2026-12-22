@@ -66,8 +66,8 @@ const FALLBACK_SUBTITLES: Record<Slug, Record<Locale, string>> = {
     en: 'Our guiding principles for building a safer future',
   },
   'kalite-belgeler': {
-    tr: 'Standartlara bağlılığımız ve belgelendirme süreçlerimiz',
-    en: 'Our commitment to standards and certification processes',
+    tr: 'Standartlara bağlılığımız ve kalite yaklaşımımız',
+    en: 'Our commitment to standards and our approach to quality',
   },
 };
 
@@ -300,30 +300,25 @@ function VizyonMisyonFallback({ locale }: { locale: Locale }) {
 function KaliteBelgelerFallback({ locale }: { locale: Locale }) {
   const isTr = locale === 'tr';
 
+  // Yalnızca projelendirmede uyguladığımız standartlar listelenir. Şirkete ait
+  // bir belge/sertifika (ISO 9001, TSE vb.) alındığında buraya, belge görseli
+  // veya doğrulanabilir numarasıyla birlikte ayrı bir bölüm olarak eklenmelidir.
   const belgeler = [
     {
-      kod: 'ISO 9001',
-      aciklama: isTr ? 'Kalite Yönetim Sistemi' : 'Quality Management System',
-    },
-    {
-      kod: 'TSE',
-      aciklama: isTr ? 'Türk Standartları Enstitüsü Uygunluğu' : 'Turkish Standards Institute Compliance',
-    },
-    {
       kod: 'TS EN 12845',
-      aciklama: isTr ? 'Sabit Yangın Söndürme Sistemleri Standardı' : 'Fixed Firefighting Systems Standard',
+      aciklama: isTr ? 'Sabit yangın söndürme sistemleri — otomatik sprinkler sistemleri' : 'Fixed firefighting systems — automatic sprinkler systems',
     },
     {
       kod: 'NFPA 13',
-      aciklama: isTr ? 'Sprinkler Sistemleri Kurulum Standardı' : 'Standard for Installation of Sprinkler Systems',
-    },
-    {
-      kod: 'CE',
-      aciklama: isTr ? 'Avrupa Uygunluk İşareti' : 'European Conformity Mark',
+      aciklama: isTr ? 'Sprinkler sistemlerinin tesisatı' : 'Installation of sprinkler systems',
     },
     {
       kod: 'TS EN 54',
-      aciklama: isTr ? 'Yangın Algılama ve Alarm Sistemleri' : 'Fire Detection and Fire Alarm Systems',
+      aciklama: isTr ? 'Yangın algılama ve yangın alarm sistemleri' : 'Fire detection and fire alarm systems',
+    },
+    {
+      kod: isTr ? 'Binaların Yangından Korunması Hakkında Yönetmelik' : 'Turkish Fire Protection Regulation for Buildings',
+      aciklama: isTr ? 'Projelerin ve uygulamaların temel mevzuat çerçevesi' : 'The core legal framework for our designs and installations',
     },
   ];
 
@@ -334,11 +329,11 @@ function KaliteBelgelerFallback({ locale }: { locale: Locale }) {
     'At Redwall, quality is an inseparable part of every service we deliver and every product we develop. Because fire safety projects directly affect human life, compliance with national and international standards is not a choice for us — it is a requirement.';
 
   const bodyTr = [
-    'Yazılım ürünlerimizden danışmanlık süreçlerimize, mühendislik uygulamalarından müşteri iletişimine kadar her adımda kalite güvencesi ilkesiyle hareket ediyoruz. Belge ve sertifikalarımız bu taahhüdün somut kanıtı olmakla birlikte, geçerliliğini ve güncelliğini korumak için periyodik denetimlerimiz aralıksız sürmektedir.',
+    'Yazılım ürünlerimizden danışmanlık süreçlerimize, mühendislik uygulamalarından müşteri iletişimine kadar her adımda kalite güvencesi ilkesiyle hareket ediyoruz. Projelerimizi aşağıdaki ulusal ve uluslararası standartlara ve yürürlükteki mevzuata göre tasarlıyor, uyguluyor ve belgelendiriyoruz.',
   ];
 
   const bodyEn = [
-    'We apply the principle of quality assurance at every step: from our software products and consulting processes to engineering applications and client communication. Our certificates and accreditations are the tangible proof of this commitment, and we carry out periodic audits on an ongoing basis to maintain their validity and currency.',
+    'We apply the principle of quality assurance at every step: from our software products and consulting processes to engineering applications and client communication. We design, install and document our projects in line with the national and international standards below and the regulations in force.',
   ];
 
   return (
@@ -355,12 +350,12 @@ function KaliteBelgelerFallback({ locale }: { locale: Locale }) {
       {/* ── Certificate grid ──────────────────────────────────────── */}
       <Section tone="muted">
         <SectionHeading
-          eyebrow={isTr ? 'Belgelendirme' : 'Certification'}
-          title={isTr ? 'Sertifikalar & Standartlar' : 'Certificates & Standards'}
+          eyebrow={isTr ? 'Standartlar' : 'Standards'}
+          title={isTr ? 'Uyguladığımız Standartlar' : 'Standards We Apply'}
           description={
             isTr
-              ? 'Aşağıdaki sertifikalar ve standartlar referans niteliğindedir; güncel belgeler yakında yüklenecektir.'
-              : 'The certificates and standards listed below are for reference; official documents will be added shortly.'
+              ? 'Tasarım ve uygulamalarımızda esas aldığımız başlıca standartlar ve mevzuat.'
+              : 'The main standards and regulations our designs and installations are based on.'
           }
           accent={ACCENT}
         />
@@ -370,7 +365,7 @@ function KaliteBelgelerFallback({ locale }: { locale: Locale }) {
               key={belge.kod}
               icon="document"
               title={belge.kod}
-              description={`${belge.aciklama} — ${isTr ? 'Belge yüklenecek' : 'Document to be uploaded'}`}
+              description={belge.aciklama}
               accent={ACCENT}
             />
           ))}
@@ -553,7 +548,7 @@ export default async function PageContent({
   const fallbackChips: Record<Slug, string[]> = {
     'hakkimizda': ['Yazılım', 'Danışmanlık', 'Mühendislik', '20+ Yıl'],
     'vizyon-misyon': ['Vizyon', 'Misyon', 'Değerler'],
-    'kalite-belgeler': ['ISO 9001', 'TS EN 12845', 'NFPA 13', 'TS EN 54'],
+    'kalite-belgeler': ['TS EN 12845', 'NFPA 13', 'TS EN 54'],
   };
 
   const chips =

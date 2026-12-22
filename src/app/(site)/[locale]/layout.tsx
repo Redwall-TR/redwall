@@ -73,8 +73,8 @@ export default async function LocaleLayout({
     sameAs: sameAs.length ? sameAs : undefined,
     description:
       locale === 'en'
-        ? 'Fire safety consulting, fire protection systems, and fire engineering services based in Sakarya (Adapazarı) — fire detection and suppression systems, fire-department compliance and code consulting. Serving all 81 provinces of Turkey, with dedicated coverage in Sakarya, Kocaeli, Düzce and Bolu.'
-        : 'Sakarya (Adapazarı) merkezli yangın danışmanlığı, yangın sistemleri ve yangın güvenliği mühendisliği hizmetleri; yangın algılama ve söndürme sistemleri, itfaiye uyumu ve mevzuat danışmanlığı ile Sakarya, Kocaeli, Düzce ve Bolu başta olmak üzere Türkiye’nin 81 iline hizmet.',
+        ? 'Fire safety consulting, fire protection systems, and fire engineering services based in Sakarya (Serdivan) — fire detection and suppression systems, fire-department compliance and code consulting. Serving all 81 provinces of Turkey, with dedicated coverage in Sakarya, Kocaeli, Düzce and Bolu.'
+        : 'Sakarya (Serdivan) merkezli yangın danışmanlığı, yangın sistemleri ve yangın güvenliği mühendisliği hizmetleri; yangın algılama ve söndürme sistemleri, itfaiye uyumu ve mevzuat danışmanlığı ile Sakarya, Kocaeli, Düzce ve Bolu başta olmak üzere Türkiye’nin 81 iline hizmet.',
     // 81 il geniş kapsam + 4 çekirdek şehir öncelikli — makine-okur kapsam sinyali.
     areaServed: [...SERVICE_PROVINCES, ...TR_PROVINCES.filter((p) => !SERVICE_PROVINCES.includes(p as (typeof SERVICE_PROVINCES)[number])), 'Türkiye'],
     priceRange: '₺₺',

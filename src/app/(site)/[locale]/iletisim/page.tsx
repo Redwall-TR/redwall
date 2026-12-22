@@ -70,9 +70,9 @@ export default async function IletisimPage({
     (settings?.iletisim?.adres ? pick(settings.iletisim.adres, loc) : undefined) ?? 'İstanbul, Türkiye';
   // Harita: OpenStreetMap embed (anahtarsız + güvenilir frame'lenir; Google'ın
   // anahtarsız embed'i X-Frame-Options ile reddedildiği için OSM tercih edildi).
-  // Koordinatlar şirketin resmi adresine göre sabittir (Kurtuluş Mah., Adapazarı/Sakarya).
-  const HARITA_LAT = 40.78021641245962;
-  const HARITA_LON = 30.400269386519778;
+  // Koordinatlar şirketin resmi adresine göre sabittir (Firstgate İş Merkezi, Serdivan/Sakarya).
+  const HARITA_LAT = 40.7582591;
+  const HARITA_LON = 30.3637084;
   const bbox = [HARITA_LON - 0.006, HARITA_LAT - 0.003, HARITA_LON + 0.006, HARITA_LAT + 0.003]
     .map((n) => n.toFixed(6))
     .join('%2C');
@@ -232,15 +232,15 @@ export default async function IletisimPage({
               <dd className="mt-0.5 text-muted">{email}</dd>
             </div>
 
-            {/* KEP Adresi */}
-            <div>
-              <dt className="font-medium text-foreground">
-                {isTr ? 'KEP Adresi' : 'Registered Email (KEP)'}
-              </dt>
-              <dd className={`mt-0.5 ${kepAdresi === PLACEHOLDER ? 'text-warning italic' : 'text-muted'}`}>
-                {kepAdresi}
-              </dd>
-            </div>
+            {/* KEP Adresi — yalnızca CMS'te tanımlıysa gösterilir */}
+            {kepAdresi !== PLACEHOLDER && (
+              <div>
+                <dt className="font-medium text-foreground">
+                  {isTr ? 'KEP Adresi' : 'Registered Email (KEP)'}
+                </dt>
+                <dd className="mt-0.5 text-muted">{kepAdresi}</dd>
+              </div>
+            )}
 
             {/* MERSİS No */}
             <div>

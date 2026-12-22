@@ -17,10 +17,10 @@ export async function generateMetadata({
   const isTr = !isLocale(locale) || locale === 'tr';
   const loc = isTr ? ('tr' as const) : ('en' as const);
 
-  const baslik = isTr ? 'Kalite Yönetimi, Standartlar & Belgeler' : 'Quality Management, Standards & Certificates';
+  const baslik = isTr ? 'Kalite Yaklaşımı ve Uyguladığımız Standartlar' : 'Quality Approach and Standards We Apply';
   const aciklama = isTr
-    ? 'Redwall kalite yönetim yaklaşımımız, uyduğumuz ulusal ve uluslararası standartlar ile yangın güvenliği alanındaki sertifikalarımız hakkında bilgi edinin.'
-    : 'Learn about Redwall\'s quality management approach, the national and international standards we comply with, and our fire-safety certifications.';
+    ? 'Redwall kalite yaklaşımı ve yangın güvenliği projelerinde uyguladığımız ulusal ve uluslararası standartlar hakkında bilgi edinin.'
+    : 'Learn about Redwall\'s quality approach and the national and international standards we apply in fire-safety projects.';
 
   return buildMetadata({ baslik, aciklama, locale: loc, path: '/kurumsal/kalite-belgeler' });
 }

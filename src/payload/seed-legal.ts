@@ -91,9 +91,9 @@ function lex(blocks: Block[]) {
 // ── Content definitions ───────────────────────────────────────────────────────
 
 const UNVAN =
-  'Redwall Yangın Danışmanlık Yazılım ve Mühendislik Hizmetleri Limited Şirketi'
+  'Redwall Yangın Sistemleri Danışmanlık Yazılım ve Mühendislik Hizmetleri Limited Şirketi'
 const ADRES =
-  'Kurtuluş Mah. Bahçıvan Sok. Sağlık İşhanı No: 2 Kat: 1, Adapazarı / Sakarya'
+  'Kemalpaşa Mah. Kenan Sofuoğlu Cad. Firstgate İş Merkezi No: 6 İç Kapı No: 103, Serdivan / Sakarya'
 const EMAIL = 'info@redwall.tr'
 
 const DRAFT_NOTE_TR =
@@ -113,10 +113,10 @@ const kvkkTR: Block[] = [
   },
   { p: `Adres: ${ADRES}` },
   { p: `E-posta: ${EMAIL}` },
-  { p: `Telefon: [DOLDURULACAK: telefon]` },
-  { p: `MERSİS Numarası: [DOLDURULACAK: MERSİS no]` },
-  { p: `Ticaret Sicil Numarası: [DOLDURULACAK: ticaret sicil no]` },
-  { p: `KEP Adresi: [DOLDURULACAK: KEP adresi]` },
+  { p: `Telefon: +90 547 610 54 61` },
+  { p: `MERSİS Numarası: 0733141527400001` },
+  { p: `Ticaret Sicil Numarası: Sakarya Ticaret Sicili Müdürlüğü, 43450` },
+  // KEP adresi alındığında buraya eklenecek: { p: `KEP Adresi: ...` },
   { h2: 'İşlenen Kişisel Veri Kategorileri' },
   {
     p: 'Web sitemiz ve yazılım ürünlerimiz (YangınPro, MekanikPro) üzerinden aşağıdaki kategorilerde kişisel veri işlenebilmektedir:',
@@ -154,7 +154,7 @@ const kvkkTR: Block[] = [
   { h2: 'Başvuru Yöntemi' },
   { p: 'Haklarınızı kullanmak için KVKK Başvuru Formu sayfamızı (/yasal/kvkk-basvuru) kullanabilir ya da talebinizi aşağıdaki adrese yazılı olarak iletebilirsiniz:' },
   { p: `${UNVAN}, ${ADRES}` },
-  { p: `E-posta: ${EMAIL} | KEP: [DOLDURULACAK: KEP adresi]` },
+  { p: `E-posta: ${EMAIL}` },
   { p: 'Başvurunuz en geç 30 gün içinde sonuçlandırılacaktır.' },
 ]
 
@@ -167,10 +167,10 @@ const kvkkEN: Block[] = [
   { p: `Company Name: ${UNVAN}` },
   { p: `Address: ${ADRES}` },
   { p: `E-mail: ${EMAIL}` },
-  { p: `Phone: [TO BE FILLED: phone]` },
-  { p: `MERSİS Number: [TO BE FILLED: MERSİS no]` },
-  { p: `Trade Registry Number: [TO BE FILLED: trade registry no]` },
-  { p: `Registered Electronic Mail (KEP): [TO BE FILLED: KEP address]` },
+  { p: `Phone: +90 547 610 54 61` },
+  { p: `MERSİS Number: 0733141527400001` },
+  { p: `Trade Registry Number: Sakarya Trade Registry Office, 43450` },
+  // KEP address to be added once obtained.
   { h2: 'Categories of Personal Data Processed' },
   { p: 'The following categories of personal data may be processed through our website and software products (YangınPro, MekanikPro):' },
   { p: 'Identity Data: First name, last name.' },
@@ -195,7 +195,7 @@ const kvkkEN: Block[] = [
   { h2: 'How to Apply' },
   { p: 'To exercise your rights, please use our KVKK Application Form page (/yasal/kvkk-basvuru) or submit your request in writing to:' },
   { p: `${UNVAN}, ${ADRES}` },
-  { p: `E-mail: ${EMAIL} | KEP: [TO BE FILLED: KEP address]` },
+  { p: `E-mail: ${EMAIL}` },
   { p: 'Your application will be concluded within 30 days at the latest.' },
 ]
 
@@ -328,7 +328,7 @@ const kullanim: Block[] = [
   { p: 'Redwall, bu Koşulları önceden bildirim yapmaksızın değiştirme hakkını saklı tutar. Değişiklikler, sitede yayımlandığı andan itibaren geçerlidir. Siteyi kullanmaya devam etmeniz, güncel Koşulları kabul ettiğiniz anlamına gelir.' },
   { h2: 'Uygulanacak Hukuk ve Yetkili Mahkeme' },
   { p: 'Bu Koşullar, Türkiye Cumhuriyeti hukukuna tabidir.' },
-  { p: 'Bu Koşullardan kaynaklanan uyuşmazlıklarda [DOLDURULACAK: yetkili mahkeme — Sakarya Mahkemeleri] yetkili ve görevli mahkemeler olarak belirlenmektedir.' },
+  { p: 'Bu Koşullardan kaynaklanan uyuşmazlıklarda Sakarya Mahkemeleri ve İcra Daireleri yetkilidir.' },
   { h2: 'İletişim' },
   { p: `Bu Koşullar hakkında sorularınız için: ${EMAIL}` },
   { p: `Adres: ${ADRES}` },
@@ -354,7 +354,7 @@ const kullanımEN: Block[] = [
   { p: 'Redwall reserves the right to modify these Terms without prior notice. Changes take effect from the moment they are published on the site. Continued use of the site constitutes acceptance of the updated Terms.' },
   { h2: 'Governing Law and Jurisdiction' },
   { p: 'These Terms are governed by the laws of the Republic of Turkey.' },
-  { p: '[TO BE FILLED: competent court — Sakarya Courts] shall have exclusive jurisdiction over disputes arising from these Terms.' },
+  { p: 'The Courts and Enforcement Offices of Sakarya shall have jurisdiction over disputes arising from these Terms.' },
   { h2: 'Contact' },
   { p: `For questions about these Terms: ${EMAIL}` },
   { p: `Address: ${ADRES}` },

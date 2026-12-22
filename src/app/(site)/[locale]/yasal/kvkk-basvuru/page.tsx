@@ -80,9 +80,6 @@ export default async function KvkkBasvuruPage({
                 ulaşabilirsiniz:
                 <ul className="mt-2 list-disc pl-5 space-y-1">
                   <li>
-                    <strong>KEP:</strong> [DOLDURULACAK: KEP adresi]
-                  </li>
-                  <li>
                     <strong>E-posta:</strong>{' '}
                     <a href="mailto:info@redwall.tr" className="underline hover:text-foreground">
                       info@redwall.tr
@@ -94,9 +91,6 @@ export default async function KvkkBasvuruPage({
               <>
                 You may submit your request via this form or reach us directly through:
                 <ul className="mt-2 list-disc pl-5 space-y-1">
-                  <li>
-                    <strong>KEP (Registered e-mail):</strong> [DOLDURULACAK: KEP adresi]
-                  </li>
                   <li>
                     <strong>Email:</strong>{' '}
                     <a href="mailto:info@redwall.tr" className="underline hover:text-foreground">

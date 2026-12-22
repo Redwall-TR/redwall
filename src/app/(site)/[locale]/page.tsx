@@ -23,11 +23,9 @@ interface LocaleString {
 
 // ── Fallback stats ─────────────────────────────────────────────────────────────
 
-const FALLBACK_STATS: { deger: string; etiket: Record<Locale, string> }[] = [
-  { deger: '20+', etiket: { tr: 'Yıl Tecrübe', en: 'Years of Experience' } },
-  { deger: '500+', etiket: { tr: 'Proje', en: 'Projects' } },
-  { deger: '200+', etiket: { tr: 'Kurumsal Müşteri', en: 'Corporate Clients' } },
-];
+// Doğrulanmamış rakam göstermemek için yedek istatistik yok: CMS'te gerçek
+// değer girilmediyse "Rakamlarla Redwall" bandı hiç gösterilmez.
+const FALLBACK_STATS: { deger: string; etiket: Record<Locale, string> }[] = [];
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
@@ -80,7 +78,13 @@ export default async function HomePage({
   ]);
 
   // Stats: use Sanity data if present, else fallback
-  const istatistikler = settings?.istatistikler ?? [];
+  // "-" ya da boş değerli kayıtlar (henüz doldurulmamış) gösterilmez.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const istatistikler = ((settings?.istatistikler ?? []) as any[]).filter((s) => {
+    const d = typeof s?.deger === 'string' ? s.deger.trim() : '';
+    return d !== '' && d !== '-' && d !== '—';
+  });
+  const statsVar = istatistikler.length > 0 || FALLBACK_STATS.length > 0;
 
   // Featured product teaser
   const oneCikanUrun = home?.oneCikanUrun ?? null;
@@ -159,6 +163,7 @@ export default async function HomePage({
       </Section>
 
       {/* ── Stats band ────────────────────────────────────────── */}
+      {statsVar && (
       <Section tone="muted">
         <div className="mb-10 text-center">
           <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
@@ -184,6 +189,7 @@ export default async function HomePage({
               ))}
         </div>
       </Section>
+      )}
 
       {/* ── Yangın sistemleri görsel showcase ─────────────────── */}
       <Section tone="muted">
