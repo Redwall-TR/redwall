@@ -86,6 +86,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          port: 22822
           source: deploy/stack.yml
           target: /opt/redwall
           strip_components: 1
@@ -115,6 +116,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          port: 22822
           envs: WEB_IMAGE,TOOLS_IMAGE,SITE_HOST,PAYLOAD_SECRET,POSTGRES_PASSWORD,MINIO_ROOT_USER,MINIO_ROOT_PASSWORD,DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASS,SMTP_FROM,FORM_NOTIFY_TO,TURNSTILE_SECRET_KEY,SENTRY_DSN
           command_timeout: 15m
           script: |
