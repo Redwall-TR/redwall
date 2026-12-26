@@ -394,9 +394,14 @@ groups:
       sloth_severity: page
       tier: "1"
     annotations:
-      summary: license.redwall.tr 5xx oranı SLO bütçesini yakıyor
+      description: license.redwall.tr açık, ama ziyaretçilerin bir kısmı normalden
+        fazla 'sunucu hatası' sayfası görüyor.
+      duzeldi: Lisans sunucusu artık hata vermiyor
+      summary: Lisans sunucusu hata veriyor
       title: (page) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi
+        Claude'a gösterip baktırın.
   - alert: LicenseSuccess
     expr: |
       (
@@ -417,6 +422,11 @@ groups:
       sloth_severity: ticket
       tier: "1"
     annotations:
-      summary: license.redwall.tr 5xx oranı SLO bütçesini yakıyor
+      description: license.redwall.tr açık, ama ziyaretçilerin bir kısmı normalden
+        fazla 'sunucu hatası' sayfası görüyor.
+      duzeldi: Lisans sunucusu artık hata vermiyor
+      summary: Lisans sunucusu hata veriyor
       title: (ticket) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi
+        Claude'a gösterip baktırın.

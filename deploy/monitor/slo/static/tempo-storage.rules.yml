@@ -14,8 +14,10 @@ groups:
           category: meta
           tier: "1"
         annotations:
-          summary: "Tempo {{ $value }} blok biriktirdi — compaction geride"
-          description: "tempodb_blocklist_length 1 saattir 5000 üstünde (normal ~150). tempo_backend_scheduler_* metriklerine ve /var/lib/docker/volumes/tempo_tempo-data boyutuna bak."
+          summary: "Performans kayıtları birikiyor"
+          duzeldi: "Performans kayıtlarının birikmesi durdu"
+          description: "Eski performans kayıtları birleştirilemiyor ({{ $value }} parça; normali 150 civarı). Haftalar içinde monitör sunucusunun diskini doldurabilir."
+          yapilacak: "Bu hafta içinde bakılmalı. Bu iletiyi Claude'a gösterip baktırın."
       # Saklama döngüsü saatte bir (backend_scheduler.provider.retention.interval=1h).
       # for: 2h — Tempo yeniden başlayınca ilk döngü 1 saat sonra gelir; o pencerede yanlış alarm olmasın.
       - alert: TempoSaklamaCalismiyor
@@ -27,5 +29,7 @@ groups:
           category: meta
           tier: "1"
         annotations:
-          summary: "Tempo saklama (7g retention) döngüsü 3+ saattir çalışmadı"
-          description: "tempodb_retention_duration_seconds_count artmıyor — eski izler silinmiyor, disk dolacak. tempo.yaml backend_scheduler/backend_worker retention ayarlarını ve tempo loglarını kontrol et."
+          summary: "Eski performans kayıtları silinmiyor"
+          duzeldi: "Eski performans kayıtları yeniden siliniyor"
+          description: "7 günden eski kayıtları silen iş 5 saattir çalışmıyor. Sürerse monitör sunucusunun diski dolar."
+          yapilacak: "Bu hafta içinde bakılmalı. Bu iletiyi Claude'a gösterip baktırın."

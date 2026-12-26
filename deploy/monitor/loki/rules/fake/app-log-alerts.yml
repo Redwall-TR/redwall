@@ -21,4 +21,33 @@ groups:
         expr: sum by (host) (rate({host=~"yanginpro-.+|redwall-.+"} |~ "(?i)(FATAL|Uncaught|\\bpanic\\b)" [5m])) > 0.5
         for: 5m
         labels: {severity: ticket, category: log, tier: "2", service: app-logs}
-        annotations: {summary: "{{$labels.host}} log akışında hata fırtınası (>0.5/s FATAL/panic)"}
+        annotations:
+          summary: "{{ $labels.host }}: programlar üst üste çöküyor"
+          duzeldi: "{{ $labels.host }}: çökmeler durdu"
+          description: "Bu sunucunun günlüklerinde 5 dakikadır çok sayıda ağır hata (FATAL/panic) var. Site açık görünse de bazı işler tamamlanmıyor olabilir."
+          yapilacak: "Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi Claude'a gösterip baktırın."
+
+  # Aşağıdaki ikisi 2026-12'ye kadar Grafana'daydı (provisioning/alerting/yanginpro-*.yml).
+  # Eşleşen satır yokken Grafana "veri yok" alarmı üretip 4 saatte bir e-posta atıyordu;
+  # Loki'de boş sonuç alarm değildir. Kaldırma: grafana/provisioning/alerting/yanginpro-kaldirildi.yml
+  - name: yanginpro
+    rules:
+      # Horizon bu satırı ancak kuyruk kendi eşiğini aşınca yazar; tek satır bile anlamlıdır.
+      - alert: YanginproKuyrukBekliyor
+        expr: sum by (host) (count_over_time({host=~"yanginpro-.*"} |= "Kuyruk bekleme suresi esigi asildi" [5m])) > 0
+        keep_firing_for: 1h
+        labels: {severity: ticket, category: queue, tier: "2", service: yanginpro}
+        annotations:
+          summary: "{{ $labels.host }}: YANGINPRO işleri sırada bekliyor"
+          duzeldi: "{{ $labels.host }}: YANGINPRO iş sırası normale döndü"
+          description: "Rapor, analiz ya da bildirim gibi arka plan işleri normalden uzun süredir sırada. Kullanıcılar sonuçlarını geç alır."
+          yapilacak: "Büyük bir proje analiz ediliyorsa bekleyin. Bir saatten uzun sürerse bu iletiyi Claude'a gösterip baktırın."
+      # Günlük denetim 06:15'te yazar; 25 saatlik pencere sonraki denetime kadar açık tutar.
+      - alert: YanginproYonetmelikGecisi
+        expr: sum by (host) (count_over_time({host=~"yanginpro-.*"} |= "regulation_transition" [25h])) > 0
+        labels: {severity: ticket, category: regulation, tier: "2", service: yanginpro}
+        annotations:
+          summary: "{{ $labels.host }}: YANGINPRO yeni yönetmeliğe tam geçmemiş"
+          duzeldi: "{{ $labels.host }}: YANGINPRO yönetmelik geçişi tamamlandı"
+          description: "Yürürlüğe giren bir yönetmelik analizde kullanılmıyor ya da kuralları gözden geçirilmemiş. Sistem eski yönetmelikle çalışmaya devam ediyor."
+          yapilacak: "YANGINPRO'da Kural yönetimi > yönetmelik > 'Analize aç' adımını tamamlayın."

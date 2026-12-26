@@ -15,7 +15,7 @@ disk-predict) Grafana-managed alerting'deydi (folder `redwall-alerts`, contact p
 e-posta) — Tur 3 Task 5'te bu 4 kural expr+eşik+for birebir korunarak
 `static/self-monitoring.rules.yml`'e taşındı ve Grafana'daki kayıtlar API ile silindi
 (yedek: sunucuda `/opt/monitor-backups/grafana-alert-rules-pre-delete.json`).
-Grafana'nın Alerting sayfası artık boş; SMTP contact-point config'i durur ama
+Grafana'nın Alerting sayfası boş kalmalı; SMTP contact-point config'i durur ama
 kullanılmaz.
 
 | Kaynak | Ne için |
@@ -24,13 +24,26 @@ kullanılmaz.
 | `slo/static/meta-monitoring.rules.yml` | İzleme zincirinin kör-nokta koruması (Kuma metrikleri yok olursa) |
 | `slo/static/self-monitoring.rules.yml` | İzleme zincirinin kendi bileşenleri (Loki/Tempo/Grafana/AM down) + kaynak alarmları (disk/RAM/CPU/disk-predict, Tur 1'den taşındı) + kutu-yedeği tazelik (`BackupStale`, Task 4) ve yedek bilgisi hiç gelmiyorsa `BackupBilgisiYok` (test: `slo/self-monitoring.test.yml`) |
 
-Alertmanager yönlendirme (`alertmanager/alertmanager.yml`):
-- `tier="2"` → **her zaman yalnız e-posta** (severity fark etmez).
-- `severity="page"` (Tier-1) → **Telegram + e-posta** (`urgent` receiver).
-- `severity="ticket"` → e-posta.
-- `group_by: [service]` → aynı servisin çift sinyali (Kuma + Traefik) TEK bildirim.
-- Inhibit: `category="availability"` FIRING iken aynı servisin `success|latency` alarmları
-  bastırılır (site zaten DOWN'ken "5xx yüksek" gürültüsü olmaz).
+| `loki/rules/fake/app-log-alerts.yml` | Günlük tabanlı alarmlar; iki YANGINPRO alarmı da burada (Grafana'da "veri yok" gürültüsü ürettikleri için taşındı) |
+| Uptime Kuma | Site kapandı / açıldı (bildirim düzeni: `dr/kuma-export.py duzen`, panelden elle değiştirme) |
+
+### Kim neyi haber verir (2026-12 gürültü düzenlemesi)
+Bir olay = bir "oldu" + bir "düzeldi" iletisi. Kurallar:
+- **Site kapandı/açıldı → yalnız Kuma.** Gerçek siteler 5., test ortamları 16. dakikada. Gruplar bildirmez.
+  30 dakikayı aşan kesinti ayrıca `SiteUzunSuredirKapali` ile gelir (test ortamları hariç).
+- `category="availability"` SLO alarmları **bildirilmez** (`sessiz`), yalnız Grafana'da görünür. Kuma
+  deneme sayısı arttığı için ilk dakikalar "pending" sayılır; SLO kesintiyi birkaç dakika az gösterir.
+- `severity="page"` (Tier-1) → Telegram + e-posta. `ticket`, `tier="2"` ve yavaşlık → yalnız e-posta.
+- Sınırda gidip gelen değerler için `for` + `keep_firing_for`. Süren sorun günde bir hatırlatılır.
+
+### İleti metni
+Her kuralda: `summary` (başlık), `duzeldi` (düzelme başlığı), `description` (ne oldu, neyi etkiler),
+`yapilacak`. Teknik terim yazma; okuyan kişi yönetici değil. Makine adlarını `alertmanager/sablon.tmpl`
+içindeki `rw.ad` insan adına çevirir: **yeni sunucu/yedek = oraya bir satır.** Deneme:
+```bash
+docker run --rm -v "$PWD/alertmanager":/a:ro --entrypoint amtool prom/alertmanager:v0.33.1 \
+  template render --template.glob='/a/*.tmpl' --template.text='{{ template "rw.metin" . }}'
+```
 
 ## Envanter (2026-07 kurulumu)
 

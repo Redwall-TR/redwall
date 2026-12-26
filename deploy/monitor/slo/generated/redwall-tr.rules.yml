@@ -394,9 +394,14 @@ groups:
       sloth_severity: page
       tier: "1"
     annotations:
-      summary: redwall.tr 5xx oranı SLO bütçesini yakıyor
+      description: redwall.tr açık, ama ziyaretçilerin bir kısmı normalden fazla 'sunucu
+        hatası' sayfası görüyor.
+      duzeldi: Kurumsal site artık hata vermiyor
+      summary: Kurumsal site hata veriyor
       title: (page) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi
+        Claude'a gösterip baktırın.
   - alert: RedwallTrSuccess
     expr: |
       (
@@ -417,9 +422,14 @@ groups:
       sloth_severity: ticket
       tier: "1"
     annotations:
-      summary: redwall.tr 5xx oranı SLO bütçesini yakıyor
+      description: redwall.tr açık, ama ziyaretçilerin bir kısmı normalden fazla 'sunucu
+        hatası' sayfası görüyor.
+      duzeldi: Kurumsal site artık hata vermiyor
+      summary: Kurumsal site hata veriyor
       title: (ticket) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi
+        Claude'a gösterip baktırın.
 - name: sloth-slo-sli-recordings-redwall-tr-latency
   rules:
   - record: slo:sli_error:ratio_rate5m
@@ -605,13 +615,17 @@ groups:
     labels:
       category: latency
       service: redwall-tr
-      severity: page
+      severity: ticket
       sloth_severity: page
       tier: "1"
     annotations:
-      summary: redwall.tr yavaş istek oranı SLO bütçesini yakıyor
+      description: redwall.tr açık, ama sayfaların bir kısmı 1,2 saniyeden geç geliyor.
+      duzeldi: Kurumsal site yeniden hızlandı
+      summary: Kurumsal site yavaş açılıyor
       title: (page) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Acele değil. Bir günden uzun sürerse bu iletiyi Claude'a gösterip
+        baktırın.
   - alert: RedwallTrLatency
     expr: |
       (
@@ -632,6 +646,10 @@ groups:
       sloth_severity: ticket
       tier: "1"
     annotations:
-      summary: redwall.tr yavaş istek oranı SLO bütçesini yakıyor
+      description: redwall.tr açık, ama sayfaların bir kısmı 1,2 saniyeden geç geliyor.
+      duzeldi: Kurumsal site yeniden hızlandı
+      summary: Kurumsal site yavaş açılıyor
       title: (ticket) {{$labels.sloth_service}} {{$labels.sloth_slo}} SLO error budget
         burn rate is too fast.
+      yapilacak: Acele değil. Bir günden uzun sürerse bu iletiyi Claude'a gösterip
+        baktırın.

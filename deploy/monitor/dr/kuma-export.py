@@ -24,6 +24,9 @@ KİMLİK DOĞRULAMA — keşif notu:
   bkz. Kuma server.js socket.on("login")).
 
 KULLANIM:
+  # Bildirim metinlerini/sıklığını koddaki düzene getir (elle panelden değiştirme)
+  python3 kuma-export.py duzen
+
   # Dışa aktar (varsayılan: /opt/monitor-backups/kuma-config.json)
   python3 kuma-export.py export
 
@@ -122,7 +125,8 @@ class KumaSession:
                 result.update(res)
             done.set()
 
-        self.sio.emit(event, *args, callback=cb)
+        # Birden çok argüman DEMET olmalı; ayrı verilirse ikincisi namespace sanılır.
+        self.sio.emit(event, args if len(args) > 1 else args[0], callback=cb)
         if not done.wait(timeout=timeout):
             raise TimeoutError(f"'{event}' emit'ine {timeout}s içinde callback gelmedi.")
         return result
@@ -217,6 +221,88 @@ def _enable_cert_expiry(session: KumaSession, monitors: dict):
             f"{len(failed)} monitörde cert-expiry açılamadı — box-backup.sh'in "
             "bunu FAIL saymasını istiyorsak burada exit≠0 gerekir."
         )
+
+
+# ── Bildirim düzeni (Liquid; {{ }} değişkenleri Kuma 2.x renderTemplate'ten) ──
+_NEDEN = """{% assign m = heartbeatJSON.msg -%}
+{%- if m contains "404" %}Sunucu ayakta ama site yerinde yok (404). Genelde yeni sürüm kurulurken olur.
+{%- elsif m contains "502" or m contains "503" or m contains "504" %}Sunucu ayakta ama site programı yanıt vermiyor.
+{%- elsif m contains "status code 52" %}Sunucuya ulaşılamıyor; kapalı ya da yeniden başlıyor olabilir.
+{%- elsif m contains "status code 5" %}Site açılıyor ama hata veriyor.
+{%- elsif m contains "timeout" %}Site çok geç yanıt veriyor ya da hiç vermiyor.
+{%- elsif m contains "Knex" %}Siteye bakılamadı; sorun sitede değil, izleme sisteminde olabilir.
+{%- elsif m contains "certificate" %}Güvenlik sertifikasında sorun var; ziyaretçiler tarayıcı uyarısı görür.
+{%- elsif m contains "ENOTFOUND" or m contains "EAI_AGAIN" %}Site adresi bulunamadı; alan adı (DNS) ayarında sorun olabilir.
+{%- else %}Siteye ulaşılamıyor.
+{%- endif %}"""
+# Kuma kapanmayı ilk hatadan `maxretries` deneme sonra ilan eder; süreye o da eklenir.
+_SURE = (
+    '{% assign a = heartbeatJSON.lastDownTime | date: "%s" -%}{%- assign b = heartbeatJSON.time | date: "%s" -%}'
+    "{{ b | minus: a | divided_by: 60 | round | plus: monitorJSON.maxretries }}"
+)
+KUMA_KONU = (
+    "{% if heartbeatJSON == nil %}Deneme iletisi{% elsif heartbeatJSON.status == 0 %}🔴 {{ name }} açılmıyor"
+    "{% else %}✅ {{ name }} yeniden açıldı{% endif %}"
+)
+KUMA_METIN = (
+    "{% if heartbeatJSON == nil %}{{ msg }}{% elsif heartbeatJSON.status == 0 %}"
+    "Ne oldu: " + _NEDEN + "\n"
+    "Ne yapmalı: Şu anda sürüm kuruyorsanız bekleyin. Açılınca ayrıca haber verilir; "
+    "yarım saat sürerse bu iletiyi Claude'a gösterip baktırın.\n\n"
+    "Adres: {{ hostnameOrURL }}\nZaman: {{ heartbeatJSON.localDateTime }}\nTeknik ayrıntı: {{ heartbeatJSON.msg }}"
+    "{% else %}"
+    "{% if heartbeatJSON.lastDownTime %}Yaklaşık " + _SURE + " dakika kapalı kaldı. {% endif %}"
+    "Bir şey yapmanız gerekmiyor.\n\nAdres: {{ hostnameOrURL }}\nZaman: {{ heartbeatJSON.localDateTime }}"
+    "{% endif %}"
+)
+# Telegram sertifika uyarısını da şablondan geçirir (monitorJSON/heartbeatJSON boş gelir) → msg.
+KUMA_TELEGRAM = "{% if heartbeatJSON == nil %}{{ msg }}{% else %}" + KUMA_KONU + "\n" + KUMA_METIN + "{% endif %}"
+
+
+def _monitor_duzeni(m: dict) -> dict:
+    """Monitörün olması gereken bildirim ayarları (yalnız değişecek alanlar)."""
+    if m.get("type") == "group":  # içindeki site zaten haber veriyor; grup aynısını tekrarlıyordu
+        return {"notificationIDList": {}, "resendInterval": 0}
+    test = "test" in f"{m.get('name')} {m.get('url')}".lower()
+    # 1 deneme = 1 dakika. Test ortamları her sürümde birkaç dakika kapanıyor.
+    # Uzayan kesintiyi Prometheus hatırlatır (SiteUzunSuredirKapali) → resend 0.
+    return {"maxretries": 15 if test else 4, "resendInterval": 0}
+
+
+def cmd_duzen(args):
+    """Bildirimlerin metnini ve sıklığını koddaki düzene getirir. Tekrar çalıştırmak güvenli."""
+    s = KumaSession(args.kuma_url)
+    s.connect()
+    try:
+        degisen = 0
+        for n in s.state["notificationList"]:
+            eski = json.loads(n["config"])
+            yeni = dict(eski)
+            if eski.get("type") == "smtp":
+                yeni.update(customSubject=KUMA_KONU, customBody=KUMA_METIN, htmlBody=False)
+            elif eski.get("type") == "telegram":
+                yeni.update(telegramUseTemplate=True, telegramTemplate=KUMA_TELEGRAM, telegramTemplateParseMode="plain")
+            if yeni == eski:
+                continue
+            yeni["applyExisting"] = False  # True kalsa bildirimi gruplara yeniden bağlar
+            r = s.emit_ack("addNotification", yeni, n["id"])
+            if not r.get("ok"):
+                raise RuntimeError(f"bildirim {n['name']!r}: {r.get('msg')}")
+            degisen += 1
+            print(f"  metin: {n['name']}")
+        for m in s.state["monitorList"].values():
+            fark = {k: v for k, v in _monitor_duzeni(m).items() if m.get(k) != v}
+            if not fark:
+                continue
+            r = s.emit_ack("editMonitor", {**m, **fark})
+            if not r.get("ok"):
+                raise RuntimeError(f"monitör {m['name']!r}: {r.get('msg')}")
+            degisen += 1
+            print(f"  ayar: {m['name']}: {', '.join(sorted(fark))}")
+        print(f"[kuma-duzen] OK: {degisen} değişiklik")
+    finally:
+        s.disconnect()
+    return 0
 
 
 def cmd_import(args):
@@ -337,6 +423,9 @@ def main():
     p_import = sub.add_parser("import", help="export JSON'ından monitör+bildirim geri yükle (DR)")
     p_import.add_argument("--input", required=True, help="kuma-export.py export çıktısı")
     p_import.set_defaults(func=cmd_import)
+
+    p_duzen = sub.add_parser("duzen", help="bildirim metinlerini ve sıklığını koddaki düzene getir")
+    p_duzen.set_defaults(func=cmd_duzen)
 
     args = parser.parse_args()
     try:
