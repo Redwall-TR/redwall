@@ -33,3 +33,18 @@ groups:
           duzeldi: "{{ $labels.monitor_name }} yeniden açıldı"
           description: "İlk kapanma haberinden sonra site hâlâ açılmadı; kendiliğinden düzelmeyebilir."
           yapilacak: "Hemen bakılmalı. Bu iletiyi Claude'a gösterip baktırın."
+      # 2026-12: lisans Redis ölçümü sunucu açılışından sonra 2,5 gün gelmedi, kimse fark etmedi.
+      # Kendi alarmı olanlar hariç (aynı olay iki kez bildirilmesin).
+      - alert: OlcumGelmiyor
+        expr: min by (instance, job) (up{job!~"loki|tempo|grafana|alertmanager|kuma"}) == 0
+        for: 1h
+        labels:
+          severity: ticket
+          service: infra
+          category: meta
+          tier: "1"
+        annotations:
+          summary: '{{ $labels.instance }}: {{ if eq $labels.job "integrations/unix" "node" }}işlemci, bellek ve disk{{ else if eq $labels.job "integrations/cadvisor" }}çalışan programlar{{ else if eq $labels.job "postgres" "mysql" }}veritabanı{{ else if eq $labels.job "redis" }}Redis (geçici veri deposu){{ else if match "^traefik" $labels.job }}site trafiği{{ else }}{{ $labels.job }}{{ end }} izlenemiyor'
+          duzeldi: "{{ $labels.instance }}: ölçümler yeniden geliyor"
+          description: "1 saattir ölçüm gelmiyor. Asıl hizmet çalışıyor olabilir; ama bozulursa haberiniz olmaz."
+          yapilacak: "Acele değil. Uygun olduğunuzda bu iletiyi Claude'a gösterip baktırın."
