@@ -1,0 +1,27 @@
+
+// ════════ GİRİŞ KAYDI (2026-12-26) ════════
+// SSH girişleri ve geri çevrilen denemeler → Loki {job="auth"}. Diğer satırlar (sudo komutları vb.) GÖNDERİLMEZ.
+// Bu dosya config.alloy'un sonuna eklenir (canlı config'ler host-özel, şablon üstüne basılmaz).
+loki.source.file "auth" {
+  targets    = [{ "__path__" = "/host/root/var/log/auth.log", "job" = "auth", "host" = sys.env("AGENT_HOSTNAME") }]
+  forward_to = [loki.process.auth.receiver]
+}
+
+loki.process "auth" {
+  forward_to = [loki.write.monitor.receiver]
+  stage.match {
+    selector = "{job=\"auth\"} !~ \"sshd.*(Accepted |Failed password|Invalid user|authenticating user|maximum authentication)\""
+    action   = "drop"
+  }
+  // Satırın kendi saati: kurulumda okunan eski girişler "az önce oldu" sanılmasın.
+  stage.regex {
+    expression = "^(?P<saat>\\S+) "
+  }
+  stage.timestamp {
+    source = "saat"
+    format = "RFC3339Nano"
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+}

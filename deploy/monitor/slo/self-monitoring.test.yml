@@ -69,3 +69,19 @@ tests:
               description: "1 saattir ölçüm gelmiyor. Asıl hizmet çalışıyor olabilir; ama bozulursa haberiniz olmaz."
               yapilacak: "Acele değil. Uygun olduğunuzda bu iletiyi Claude'a gösterip baktırın."
       - {eval_time: 100m, alertname: OlcumGelmiyor, exp_alerts: []}
+
+  # Veritabanı izlenemiyor: 15 dakikayı aşınca; ertelenen ERP MariaDB ölçümü susar, ERP Redis'i susmaz.
+  - interval: 1m
+    input_series:
+      - {series: 'pg_up{instance="redwall-license",job="postgres"}', values: '1x5 0x40'}
+      - {series: 'pg_up{instance="redwall-kurumsal",job="postgres"}', values: '1x5 0x10 1x30'}
+      - {series: 'mysql_up{instance="redwall-erp",job="mysql"}', values: '0x45'}
+      - {series: 'redis_up{instance="redwall-erp",job="redis",redis_role="queue"}', values: '1x5 0x40'}
+      - {series: 'redwall_yedek_deneme_basarili{set="lisans"}', values: '0x45'}
+      - {series: 'redwall_yedek_deneme_basarili{set="kurumsal"}', values: '1x45'}
+      - {series: 'redwall_yedek_deneme_son_basari_timestamp{set="kurumsal"}', values: '0x45'}
+    promql_expr_test:
+      - expr: 'count by (instance,job) (ALERTS{alertname="VeritabaniIzlenemiyor",alertstate="firing"})'
+        eval_time: 30m
+        exp_samples: [{labels: '{instance="redwall-license",job="postgres"}', value: 1}, {labels: '{instance="redwall-erp",job="redis"}', value: 1}]
+      - {expr: 'count by (set) (ALERTS{alertname="YedekAcilamadi",alertstate="firing"})', eval_time: 30m, exp_samples: [{labels: '{set="lisans"}', value: 1}]}
