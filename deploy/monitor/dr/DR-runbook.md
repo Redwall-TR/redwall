@@ -41,7 +41,9 @@ ağını o oluşturur — diğerlerinin compose'ları bu ağı `external: true` 
 
 Hiçbir `.env`/`secrets/` dosyası config.tar.gz içinde YOK (box-backup.sh bilinçli olarak
 `--exclude='.env' --exclude='secrets'` uygular — bkz. `backup/box-backup.sh` yorumu).
-Bunlar elle/parola-yöneticisinden yeniden girilir:
+Drive'daki sette `gizli.tar.gz.age` varsa (2026-12-26'dan sonraki yedekler) hepsi oradan gelir:
+`age -d -i backup.key gizli.tar.gz.age | tar xz -C /opt`. Sunucu ELE GEÇİRİLDİYSE bunu
+kullanmayın, hepsini yeniden üretin. Yoksa elle/parola-yöneticisinden yeniden girilir:
 
 | Dosya | Kaynak |
 |---|---|

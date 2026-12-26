@@ -100,6 +100,25 @@ groups:
         annotations:
           summary: "Off-site yedek ({{ $labels.set }}) 26 saatten eski — yükleme fazı başarısız olabilir"
           description: "redwall_offsite_backup_last_success_timestamp{set={{ $labels.set }}} son 26 saatte güncellenmedi. Yerel yedek sağlam olabilir (BackupStale ayrı) — ilgili script'in off-site fazını (age+rclone) ve Drive erişimini kontrol et."
+      # BackupStale/OffsiteBackupStale metrik HİÇ yoksa ateşlenmez (karşılaştıracak değer yok).
+      # Setler elle yazılı: monitör sıfırdan kurulup bir sunucu hiç bağlanmasa da yakalansın.
+      # Yeni yedeklenen sunucu = yeni satır; emekli edilen sunucunun satırı silinir.
+      - alert: BackupBilgisiYok
+        expr: |
+          absent(redwall_offsite_backup_last_success_timestamp{set="monitor-box"})
+          or absent(redwall_offsite_backup_last_success_timestamp{set="erp"})
+          or absent(redwall_offsite_backup_last_success_timestamp{set="lisans"})
+          or absent(redwall_offsite_backup_last_success_timestamp{set="kurumsal"})
+          or absent(redwall_offsite_backup_last_success_timestamp{set="yanginpro-test-db"})
+        for: 1h
+        labels:
+          severity: ticket
+          service: monitoring-chain
+          category: meta
+          tier: "1"
+        annotations:
+          summary: "Yedek bilgisi gelmiyor ({{ $labels.set }}) — yedeğin alınıp alınmadığı bilinmiyor"
+          description: "{{ $labels.set }} sunucusunun yedek metriği 1 saattir monitöre ulaşmıyor. Sunucu kapalı, ajan (/opt/redwall-agent) durmuş ya da /var/lib/node_exporter/textfile altındaki .prom dosyası silinmiş olabilir."
       - alert: DiskDolu
         expr: 100*(1 - node_filesystem_avail_bytes{mountpoint="/",fstype="ext4"} / node_filesystem_size_bytes{mountpoint="/",fstype="ext4"}) > 85
         for: 5m
