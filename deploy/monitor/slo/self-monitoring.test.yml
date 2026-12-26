@@ -50,3 +50,22 @@ tests:
       - {expr: 'count(ALERTS{alertname="SiteUzunSuredirKapali",alertstate="firing"})', eval_time: 30m, exp_samples: []}
       - {expr: 'count by (monitor_name) (ALERTS{alertname="SiteUzunSuredirKapali",alertstate="firing"})', eval_time: 45m, exp_samples: [{labels: '{monitor_name="ERP"}', value: 1}]}
       - {expr: 'count(ALERTS{alertname="KumaMetricsAbsent",alertstate="firing"})', eval_time: 90m, exp_samples: [{value: 1}]}
+
+  # Ölçüm kesildi: kısa kopma ve kendi alarmı olan servis bildirilmez; 1 saati aşan bildirilir.
+  - interval: 1m
+    input_series:
+      - {series: 'up{instance="redwall-license",job="redis"}', values: '1x5 0x90 1x10'}
+      - {series: 'up{instance="redwall-erp",job="mysql"}', values: '1x5 0x50 1x50'}
+      - {series: 'up{instance="redwall-monitor",job="grafana"}', values: '0x105'}
+    alert_rule_test:
+      - {eval_time: 60m, alertname: OlcumGelmiyor, exp_alerts: []}
+      - eval_time: 80m
+        alertname: OlcumGelmiyor
+        exp_alerts:
+          - exp_labels: {instance: redwall-license, job: redis, severity: ticket, service: infra, category: meta, tier: "1"}
+            exp_annotations:
+              summary: "redwall-license: Redis (geçici veri deposu) izlenemiyor"
+              duzeldi: "redwall-license: ölçümler yeniden geliyor"
+              description: "1 saattir ölçüm gelmiyor. Asıl hizmet çalışıyor olabilir; ama bozulursa haberiniz olmaz."
+              yapilacak: "Acele değil. Uygun olduğunuzda bu iletiyi Claude'a gösterip baktırın."
+      - {eval_time: 100m, alertname: OlcumGelmiyor, exp_alerts: []}
