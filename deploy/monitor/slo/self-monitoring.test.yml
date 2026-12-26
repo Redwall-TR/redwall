@@ -1,0 +1,17 @@
+# Çalıştır (deploy/monitor/slo içinde):
+#   docker run --rm -v "$PWD":/s:ro --entrypoint promtool prom/prometheus:v3.13.0 test rules /s/self-monitoring.test.yml
+rule_files: [static/self-monitoring.rules.yml]
+evaluation_interval: 1m
+tests:
+  # erp bilgisi 10. dakikada kesilir, lisans hiç gelmez; diğerleri sağlam → yalnız ikisi uyarır.
+  - interval: 1m
+    input_series:
+      - {series: 'redwall_offsite_backup_last_success_timestamp{set="monitor-box",target="gdrive",instance="a"}', values: '0x120'}
+      - {series: 'redwall_offsite_backup_last_success_timestamp{set="kurumsal",target="gdrive",instance="b"}', values: '0x120'}
+      - {series: 'redwall_offsite_backup_last_success_timestamp{set="yanginpro-test-db",target="gdrive",instance="c"}', values: '0x120'}
+      - {series: 'redwall_offsite_backup_last_success_timestamp{set="erp",target="gdrive",instance="d"}', values: '0x10'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="BackupBilgisiYok",alertstate="firing"}) or vector(0)', eval_time: 30m, exp_samples: [{value: 0}]}
+      - expr: 'count by (set) (ALERTS{alertname="BackupBilgisiYok",alertstate="firing"})'
+        eval_time: 100m
+        exp_samples: [{labels: '{set="erp"}', value: 1}, {labels: '{set="lisans"}', value: 1}]

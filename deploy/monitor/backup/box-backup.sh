@@ -11,8 +11,8 @@
 # WAL yan-dosyası da yok (rollback-journal modu) → `docker cp` ile doğrudan kopya kullanılır;
 # 03:30'da düşük yazma trafiği olduğundan yarım-yazma riski kabul edilebilir seviyede.
 #
-# Secret'lar yedeğe GİRMEZ: config-tar --exclude='.env' --exclude='secrets' (yedek şifresiz
-# diskte durur). pg_dump'lar container-içi unix-socket üzerinden trust-auth ile çalışır,
+# Secret'lar YEREL yedeğe girmez: config-tar --exclude='.env' --exclude='secrets' (yedek şifresiz
+# diskte durur). Yalnız Drive'a giden ŞİFRELİ kopyada gizli.tar.gz.age olarak bulunur. pg_dump'lar container-içi unix-socket üzerinden trust-auth ile çalışır,
 # script içinde parola tutulmaz.
 set -euo pipefail
 
@@ -124,16 +124,16 @@ log "Yerel yedek tamamlandı: $DEST"
 # ── 8) OFF-SITE: age-şifrele + Google Drive'a (Ortak Drive: redwall-yedek) yükle ──
 # Geçici çözüm (kalıcısı: TR/AB VDS+MinIO). Drive üçüncü-taraf olduğundan HER dosya
 # age ile şifrelenir (dump'larda kullanıcı verisi + kuma-config.json'da bildirim
-# token'ları var). Özel anahtar: /opt/monitor/secrets/age/backup.key (600) + kopyası
-# kullanıcının parola yöneticisinde — kutu ölse de yedekler açılabilir.
+# token'ları var). Özel anahtar sunucuda DURMAZ, yalnız kullanıcının
+# parola yöneticisindedir — kutu ele geçirilse bile Drive'daki yedekler açılamaz.
 # Bu faz YEREL metrikten SONRA koşar: off-site başarısızlığı yerel yedeği geçersiz
 # kılmaz; yalnız offsite-metriği güncellenmez → OffsiteBackupStale (ticket) tetiklenir.
-AGE_KEY="/opt/monitor/secrets/age/backup.key"
+AGE_PUB="/opt/monitor/backup/age.pub"   # özel anahtar sunucuda DEĞİL
 OFFSITE_REMOTE="gdrive:"          # rclone.conf: service-account + team_drive (redwall-yedek)
 OFFSITE_RETENTION_DAYS=14
 
 log "off-site: şifreleme başlıyor..."
-AGE_RECIPIENT="$(age-keygen -y "$AGE_KEY")"
+AGE_RECIPIENT="$(cat "$AGE_PUB")"
 ENC_DIR="$(mktemp -d /tmp/offsite.XXXXXX)"
 trap 'rm -rf "$ENC_DIR"' EXIT
 for f in "$DEST"/*; do
@@ -142,14 +142,18 @@ done
 LOCAL_N=$(ls -1 "$DEST" | wc -l); ENC_N=$(ls -1 "$ENC_DIR" | wc -l)
 [[ "$LOCAL_N" -eq "$ENC_N" ]] || { log "HATA: şifreli dosya sayısı tutmuyor ($ENC_N/$LOCAL_N)"; exit 1; }
 
+# Şifre dosyaları yalnız ŞİFRELİ kopyaya girer; sunucudaki açık yedeğe yazılmaz.
+(cd /opt && find monitor authentik umami glitchtip tempo \( -name .env -o -path '*/secrets/*' \) -type f ! -path '*/secrets/age/*' -print0 | tar czf - --null -T -) | age -r "$AGE_RECIPIENT" -o "$ENC_DIR/gizli.tar.gz.age"
+ENC_N=$(ls -1 "$ENC_DIR" | wc -l)
+
 log "off-site: Drive'a yükleme başlıyor ($ENC_N dosya)..."
 rclone copy "$ENC_DIR" "$OFFSITE_REMOTE$TS" --transfers 4 --checksum
 REMOTE_N=$(rclone lsf "$OFFSITE_REMOTE$TS" | wc -l)
 [[ "$REMOTE_N" -eq "$ENC_N" ]] || { log "HATA: Drive'daki dosya sayısı tutmuyor ($REMOTE_N/$ENC_N)"; exit 1; }
 
 log "off-site: ${OFFSITE_RETENTION_DAYS} günden eski setler siliniyor..."
-rclone delete "$OFFSITE_REMOTE" --min-age "${OFFSITE_RETENTION_DAYS}d" --rmdirs 2>/dev/null || \
-  { rclone delete "$OFFSITE_REMOTE" --min-age "${OFFSITE_RETENTION_DAYS}d" && rclone rmdirs "$OFFSITE_REMOTE" --leave-root; }
+# Yalnız monitörün tarih adlı klasörleri: aynı Drive'da erp/, lisans/ ve kurumsal/ yedekleri de var.
+rclone delete "$OFFSITE_REMOTE" --min-age "${OFFSITE_RETENTION_DAYS}d" --rmdirs --include '/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9]*/**'
 
 # Off-site tazelik metriği (ayrı metrik — ayrı alarm: OffsiteBackupStale)
 TMP_METRIC="$(mktemp "$TEXTFILE_DIR/.backup-offsite.prom.XXXXXX")"

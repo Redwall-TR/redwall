@@ -41,7 +41,7 @@ koşuda silinir (`find ... -mtime +7`). Başka hiçbir dizine dokunulmaz.
 ## Kurulum (sunucuda)
 ```bash
 mkdir -p /opt/monitor/backup
-scp deploy/monitor/backup/box-backup.sh deploy/monitor/backup/redwall-box-backup.* \
+scp deploy/monitor/backup/box-backup.sh deploy/monitor/backup/age.pub deploy/monitor/backup/redwall-box-backup.* \
   root@194.62.52.22:/opt/monitor/backup/
 ssh root@194.62.52.22 'bash -s' <<'EOF'
 chmod +x /opt/monitor/backup/box-backup.sh
@@ -68,16 +68,18 @@ curl -s 'http://localhost:9090/api/v1/query?query=redwall_backup_last_success_ti
 - Postgres: `gunzip -c X-db.sql.gz | docker exec -i <db-container> psql -U <user> <db>`
 - Kuma/Grafana sqlite: `gunzip` sonra `docker cp` ile ilgili container'ın veri dizinine
   koy (önce container'ı durdur, dosyayı değiştir, tekrar başlat).
-- Config: `tar xzf config.tar.gz -C /opt` (not: `.env`/`secrets` yedekte YOK, elle yeniden
-  girilmeli).
+- Config: `tar xzf config.tar.gz -C /opt` (not: `.env`/`secrets` burada YOK; Drive'daki
+  `gizli.tar.gz.age` içinde — age ile açıp `tar xzf gizli.tar.gz -C /opt`).
 
 ## Off-site yedek (Google Drive — geçici, kalıcısı TR/AB VDS+MinIO)
 - box-backup.sh Adım 8: her yedek dosyası **age** ile şifrelenir → rclone ile Ortak Drive
-  `redwall-yedek`e (`gdrive:<TS>/`) yüklenir; 14 gün döngü. Drive üçüncü-taraf olduğundan
+  `redwall-yedek`e (`gdrive:<TS>/`) yüklenir; 14 gün döngü (yalnız kökteki tarih adlı
+  klasörler — aynı Drive'daki `erp/`, `lisans/`, `kurumsal/` yedeklerine dokunulmaz). Drive üçüncü-taraf olduğundan
   ŞİFRESİZ hiçbir şey çıkmaz (dump'larda kullanıcı verisi + kuma-config'te bildirim token'ları).
-- Anahtarlar: `/opt/monitor/secrets/age/backup.key` (600) — özel anahtarın kopyası kullanıcının
-  parola yöneticisinde (kutu ölürse yedek AÇILABİLİR olmalı). rclone: `rclone.conf.example`.
-- Metrik/alarm: `redwall_offsite_backup_last_success_timestamp` → `OffsiteBackupStale` (26h, ticket).
+- Anahtarlar: sunucuda yalnız açık anahtar (`/opt/monitor/backup/age.pub`) — özel anahtar sadece
+  kullanıcının parola yöneticisinde (kutu ele geçirilirse yedekler AÇILAMAMALI). rclone: `rclone.conf.example`.
+- Metrik/alarm: `redwall_offsite_backup_last_success_timestamp` → `OffsiteBackupStale` (26h, ticket);
+  metrik hiç gelmiyorsa → `BackupBilgisiYok` (1h, ticket).
   Off-site fazı YEREL metrikten sonra koşar: Drive arızası yerel yedeği geçersiz kılmaz.
 - Restore: `rclone copy gdrive:<TS>/<dosya>.age . && age -d -i backup.key -o <dosya> <dosya>.age`
   (tatbikat 2026-07-11: checksum birebir doğrulandı).

@@ -22,7 +22,7 @@ kullanılmaz.
 |---|---|
 | `slo/generated/*.rules.yml` (Sloth üretimi) | SLO burn-rate alarmları (servis bazlı) |
 | `slo/static/meta-monitoring.rules.yml` | İzleme zincirinin kör-nokta koruması (Kuma metrikleri yok olursa) |
-| `slo/static/self-monitoring.rules.yml` | İzleme zincirinin kendi bileşenleri (Loki/Tempo/Grafana/AM down) + kaynak alarmları (disk/RAM/CPU/disk-predict, Tur 1'den taşındı) + kutu-yedeği tazelik (`BackupStale`, Task 4) |
+| `slo/static/self-monitoring.rules.yml` | İzleme zincirinin kendi bileşenleri (Loki/Tempo/Grafana/AM down) + kaynak alarmları (disk/RAM/CPU/disk-predict, Tur 1'den taşındı) + kutu-yedeği tazelik (`BackupStale`, Task 4) ve yedek bilgisi hiç gelmiyorsa `BackupBilgisiYok` (test: `slo/self-monitoring.test.yml`) |
 
 Alertmanager yönlendirme (`alertmanager/alertmanager.yml`):
 - `tier="2"` → **her zaman yalnız e-posta** (severity fark etmez).
