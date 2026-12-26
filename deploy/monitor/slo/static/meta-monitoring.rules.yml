@@ -5,13 +5,31 @@ groups:
   - name: meta-monitoring
     rules:
       - alert: KumaMetricsAbsent
-        expr: up{job="kuma"} == 0 or absent(monitor_status)
-        for: 5m
+        # up==0 ayrıca sorulmaz: Kuma kazınamayınca monitor_status da düşer, iki sorgu iki alarm üretiyordu.
+        expr: absent(monitor_status)
+        for: 10m
         labels:
           severity: page
           service: monitoring-chain
           category: meta
           tier: "1"
         annotations:
-          summary: "Kuma metrikleri YOK — tüm erişilebilirlik SLI'ları kör"
-          description: "Prometheus, Uptime Kuma /metrics ucunu 5 dakikadır kazıyamıyor. Erişilebilirlik SLO alarmları şu an sessizce devre dışı. Kuma container/auth kontrol et."
+          summary: "Sitelerin açık olup olmadığı izlenemiyor"
+          duzeldi: "Siteler yeniden izleniyor"
+          description: "Siteleri dakikada bir yoklayan servis (Uptime Kuma) 10 dakikadır yanıt vermiyor. Siteler çalışıyor olabilir; ama biri kapanırsa haberiniz olmaz."
+          yapilacak: "Bekletmeyin. Bu iletiyi Claude'a gösterip baktırın."
+      # Kapandı/açıldı haberini Kuma verir (5. dakikada). Bu, uzayan kesinti için ikinci ve
+      # bağımsız haberdir: Kuma'nın iletisi ulaşmadıysa da yakalar. Test ortamları hariç.
+      - alert: SiteUzunSuredirKapali
+        expr: max by (monitor_name) (monitor_status{monitor_type!="group",monitor_name!~"(?i).*test.*"} == bool 0) == 1
+        for: 30m
+        labels:
+          severity: page
+          service: site
+          category: outage
+          tier: "1"
+        annotations:
+          summary: "{{ $labels.monitor_name }} yarım saattir kapalı"
+          duzeldi: "{{ $labels.monitor_name }} yeniden açıldı"
+          description: "İlk kapanma haberinden sonra site hâlâ açılmadı; kendiliğinden düzelmeyebilir."
+          yapilacak: "Hemen bakılmalı. Bu iletiyi Claude'a gösterip baktırın."

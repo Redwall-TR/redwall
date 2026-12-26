@@ -142,6 +142,7 @@ bkz. script başındaki "Geri yön" notu).
 
 - `https://monitor.redwall.tr` → Grafana girişi; Connections → Data sources: Prometheus
   + Loki + Tempo "green/OK" (3 datasource, bkz. `grafana-config.json.counts.datasources`).
+- Bildirim metni/sıklığı: `kuma-export.py duzen` (import ile aynı `docker run` kalıbı) — tekrar çalıştırmak güvenli.
 - `https://durum.redwall.tr` → Kuma paneli, monitör sayısı `kuma-config.json.counts.monitors`
   ile eşleşiyor mu kontrol et.
 - Cert-expiry doğrulaması (bu görevin asıl konusu):

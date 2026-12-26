@@ -53,7 +53,10 @@ slos:
         tier: "1"
         category: success
       annotations:
-        summary: "redwall.tr 5xx oranı SLO bütçesini yakıyor"
+        summary: "Kurumsal site hata veriyor"
+        duzeldi: "Kurumsal site artık hata vermiyor"
+        description: "redwall.tr açık, ama ziyaretçilerin bir kısmı normalden fazla 'sunucu hatası' sayfası görüyor."
+        yapilacak: "Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi Claude'a gösterip baktırın."
       page_alert:
         labels:
           severity: page
@@ -79,10 +82,13 @@ slos:
         tier: "1"
         category: latency
       annotations:
-        summary: "redwall.tr yavaş istek oranı SLO bütçesini yakıyor"
+        summary: "Kurumsal site yavaş açılıyor"
+        duzeldi: "Kurumsal site yeniden hızlandı"
+        description: "redwall.tr açık, ama sayfaların bir kısmı 1,2 saniyeden geç geliyor."
+        yapilacak: "Acele değil. Bir günden uzun sürerse bu iletiyi Claude'a gösterip baktırın."
       page_alert:
         labels:
-          severity: page
+          severity: ticket   # yavaşlık gece uyandırmaz: yalnız e-posta
       ticket_alert:
         labels:
           severity: ticket

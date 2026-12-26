@@ -47,7 +47,10 @@ slos:
         tier: "1"
         category: success
       annotations:
-        summary: "erp.redwall.tr 5xx oranı SLO bütçesini yakıyor"
+        summary: "ERP hata veriyor"
+        duzeldi: "ERP artık hata vermiyor"
+        description: "erp.redwall.tr açık, ama ziyaretçilerin bir kısmı normalden fazla 'sunucu hatası' sayfası görüyor."
+        yapilacak: "Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi Claude'a gösterip baktırın."
       page_alert:
         labels:
           severity: page

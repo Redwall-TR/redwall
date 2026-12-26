@@ -115,6 +115,7 @@ services:
         exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
     volumes:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml.tmpl:ro
+      - ./alertmanager/sablon.tmpl:/etc/alertmanager/sablon.tmpl:ro
       - ./secrets/alertmanager:/etc/alertmanager/secrets:ro
       - am-data:/alertmanager
     networks:

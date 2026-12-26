@@ -50,7 +50,10 @@ slos:
         tier: "1"
         category: success
       annotations:
-        summary: "license.redwall.tr 5xx oranı SLO bütçesini yakıyor"
+        summary: "Lisans sunucusu hata veriyor"
+        duzeldi: "Lisans sunucusu artık hata vermiyor"
+        description: "license.redwall.tr açık, ama ziyaretçilerin bir kısmı normalden fazla 'sunucu hatası' sayfası görüyor."
+        yapilacak: "Az önce yeni sürüm kurulduysa 15 dakika bekleyin. Sürerse bu iletiyi Claude'a gösterip baktırın."
       page_alert:
         labels:
           severity: page
