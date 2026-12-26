@@ -1,6 +1,0 @@
-# YANGINPRO alarmları Loki'ye taşındı (loki/rules/fake/app-log-alerts.yml). Dosyayı silmek
-# Grafana'daki kaydı SİLMEZ; bu liste siler. Yanına yanginpro-*.yml kural dosyası geri kopyalanmasın.
-apiVersion: 1
-deleteRules:
-  - {orgId: 1, uid: yanginpro-horizon-long-wait}
-  - {orgId: 1, uid: yanginpro-regulation-transition}
