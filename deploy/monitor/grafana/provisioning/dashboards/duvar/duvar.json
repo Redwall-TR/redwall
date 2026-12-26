@@ -1341,6 +1341,26 @@
             "text": "Kurumsal site yavaş",
             "index": 23,
             "color": "#fbb315"
+           },
+           "VeritabaniIzlenemiyor": {
+            "text": "Veritabanı izlenemiyor",
+            "index": 24,
+            "color": "#fbb315"
+           },
+           "YedekAcilamadi": {
+            "text": "Yedek denemede açılamadı",
+            "index": 25,
+            "color": "#fbb315"
+           },
+           "SunucuyaYeniAnahtarlaGiris": {
+            "text": "Tanınmayan anahtarla giriş",
+            "index": 26,
+            "color": "#dc3c3d"
+           },
+           "SunucuyaSifreyleGiris": {
+            "text": "Şifreyle giriş yapıldı",
+            "index": 27,
+            "color": "#dc3c3d"
            }
           }
          }

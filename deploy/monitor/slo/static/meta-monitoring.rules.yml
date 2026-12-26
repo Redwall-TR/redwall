@@ -35,6 +35,29 @@ groups:
           yapilacak: "Hemen bakılmalı. Bu iletiyi Claude'a gösterip baktırın."
       # 2026-12: lisans Redis ölçümü sunucu açılışından sonra 2,5 gün gelmedi, kimse fark etmedi.
       # Kendi alarmı olanlar hariç (aynı olay iki kez bildirilmesin).
+      - alert: VeritabaniIzlenemiyor
+        # Ölçüm programı ayakta ama veritabanına giremiyor (up=1 olduğu için OlcumGelmiyor görmez).
+        # ERP'nin MariaDB ölçümü şifre bekliyor (ERP işi ertelendi); düzelince "unless" satırını SİL.
+        expr: |
+          {__name__=~"pg_up|mysql_up|redis_up"} == 0
+          unless on (instance, job) mysql_up{instance="redwall-erp"}
+        for: 15m
+        labels: {severity: ticket, category: meta, tier: "1", service: infra}
+        annotations:
+          summary: '{{ $labels.instance }}: {{ if eq $labels.job "redis" }}Redis (geçici veri deposu){{ else }}veritabanı{{ end }} yanıt vermiyor ya da izlenemiyor'
+          duzeldi: "{{ $labels.instance }}: veritabanı yeniden izleniyor"
+          description: "15 dakikadır ölçüm programı veritabanına bağlanamıyor. Site açıksa sorun büyük olasılıkla yalnız izlemededir."
+          yapilacak: "Önce o sunucudaki site açılıyor mu bakın. Açılıyorsa acele değil; bu iletiyi Claude'a gösterin."
+      - alert: YedekAcilamadi
+        # backup/yedek-dene.sh ayda bir çalışır; 40 gün = bir deneme atlandı.
+        expr: (redwall_yedek_deneme_basarili == 0) or (time() - redwall_yedek_deneme_son_basari_timestamp > 40 * 86400)
+        for: 5m
+        labels: {severity: ticket, category: backup, tier: "1", service: yedek-deneme}
+        annotations:
+          summary: "{{ $labels.set }}: aylık yedek açma denemesi başarısız"
+          duzeldi: "{{ $labels.set }}: yedek açma denemesi başarılı"
+          description: "Yedek alınıyor ama deneme sırasında açılıp yüklenemedi ya da deneme 40 gündür yapılamadı. Gerçek bir arızada yedek işe yaramayabilir."
+          yapilacak: "Bugün içinde bu iletiyi Claude'a gösterip baktırın."
       - alert: OlcumGelmiyor
         expr: min by (instance, job) (up{job!~"loki|tempo|grafana|alertmanager|kuma"}) == 0
         for: 1h

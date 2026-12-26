@@ -22,6 +22,10 @@ route:
   group_interval: 5m
   repeat_interval: 24h          # süren sorunu günde bir hatırlat
   routes:
+    # Giriş bir "olay"dır, düzelmesi olmaz: yalnız haber gider, "düzeldi" gitmez.
+    - matchers: ['category="security"']
+      receiver: olay
+      group_by: ['alertname', 'host', 'anahtar']
     # "Site kapandı/açıldı" haberini Kuma verir; aynı kesinti için ikinci ileti gitmesin.
     # SLO hesabı sürer (Grafana/NOC'ta görünür), yalnız bildirimi yok. 30 dk'yı aşan kesinti
     # ayrıca SiteUzunSuredirKapali ile gelir (static/meta-monitoring.rules.yml).
@@ -88,3 +92,13 @@ receivers:
   - name: email-warn
     email_configs:
       - *eposta
+  - name: olay
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secrets/telegram_bot_token
+        chat_id: __TELEGRAM_CHAT_ID__
+        send_resolved: false
+        parse_mode: HTML
+        message: '{{ template "rw.telegram" . }}'
+    email_configs:
+      - <<: *eposta
+        send_resolved: false

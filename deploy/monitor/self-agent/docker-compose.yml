@@ -35,6 +35,8 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker:/var/lib/docker:ro
       - /dev/disk:/dev/disk:ro
+      # SSH giriş kaydı (dizin olarak: günlük haftalık döndüğünde yeni dosyayı da görsün)
+      - /var/log:/host/root/var/log:ro
     # cadvisor host kaynaklarına erişir (salt-okuma mount'lar); unix exporter YOK, bu yüzden
     # /host/root, /host/proc, /host/sys mount'ları (hedef-ajan deseninde vardı) burada YOK.
     pid: host
