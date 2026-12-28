@@ -17,7 +17,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: 'Redwall', template: '%s | Redwall' },
     description: 'Redwall Yangın Danışmanlık, Yazılım ve Mühendislik Hizmetleri',
-    icons: { icon: faviconUrl ?? '/favicon.ico' },
+    icons: {
+      icon: faviconUrl ?? [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/favicon.svg', type: 'image/svg+xml' },
+      ],
+      apple: '/apple-touch-icon.png',
+    },
+    manifest: '/site.webmanifest',
   };
 }
 

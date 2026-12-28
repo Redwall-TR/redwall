@@ -156,17 +156,17 @@ export default async function Footer({
               className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Image
-                src={logoAcik ?? '/redwall-logo-footer-dark.svg'}
+                src={logoAcik ?? '/redwall-logo-footer.svg'}
                 alt="Redwall"
-                width={130}
-                height={42}
+                width={351}
+                height={96}
                 className="h-24 w-auto block dark:hidden"
               />
               <Image
-                src={logoKoyu ?? '/redwall-logo-footer-dark.svg'}
+                src={logoKoyu ?? '/redwall-logo-footer.svg'}
                 alt="Redwall"
-                width={130}
-                height={42}
+                width={351}
+                height={96}
                 className="h-24 w-auto hidden dark:block"
               />
             </Link>

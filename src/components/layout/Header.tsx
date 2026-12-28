@@ -148,17 +148,17 @@ export default function Header({
         {/* Logo */}
         <Link href="/" className="flex-shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <Image
-            src={logoAcik ?? '/redwall-logo-light.svg'}
+            src={logoAcik ?? '/redwall-logo-acik.svg'}
             alt="Redwall"
-            width={111}
+            width={131}
             height={36}
             priority
             className="h-9 w-auto block dark:hidden"
           />
           <Image
-            src={logoKoyu ?? '/redwall-logo-dark.svg'}
+            src={logoKoyu ?? '/redwall-logo-koyu.svg'}
             alt="Redwall"
-            width={111}
+            width={131}
             height={36}
             priority
             className="h-9 w-auto hidden dark:block"
