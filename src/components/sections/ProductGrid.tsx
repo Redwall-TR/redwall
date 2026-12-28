@@ -66,6 +66,7 @@ const FALLBACK_PRODUCTS: ProductCard[] = [
 
 // Kendi logosu olan ürünler; olmayanlar genel kod ikonunu gösterir.
 const PRODUCT_LOGOS: Record<string, string> = {
+  yanginpro: '/images/yanginpro/logo.svg',
   [REDWALL_CUT_KART.slug]: REDWALL_CUT_LOGO,
 };
 

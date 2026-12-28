@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
@@ -77,7 +78,7 @@ export default async function YanginProPage({ params }: { params: Promise<{ loca
       <PageHero
         mark={
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-display text-xl font-bold">{ad}</span>
+            <Image src="/images/yanginpro/logo-koyu.svg" alt={ad} width={181} height={40} unoptimized priority className="h-10 w-auto" />
             <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/75">{t.hero.durum}</span>
           </div>
         }
